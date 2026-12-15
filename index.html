@@ -65,6 +65,7 @@ function pantallaSel(filtro){
   const f=(filtro||'').toLowerCase().trim();
   const L=J.filter(j=>!f||(j.nombre+' '+j.pais).toLowerCase().includes(f));
   P.innerHTML=`<div style="text-align:center;margin-bottom:4px"><div style="font-size:21px;font-weight:800">Elegí tu jugador</div><div style="color:#667;font-size:14px">9 hoyos con agua, árboles, desniveles, lluvia y viento · las cualidades salen de la posición final del torneo</div></div>
+  <div style="text-align:center;margin:6px 0"><a href="3d.html" style="color:#D7263D;font-weight:700">🧊 Probar el hoyo en 3D (beta)</a></div>
   <input id="buscar" placeholder="Buscar jugador o país…" value="${esc(filtro||'')}" autocomplete="off">`+
   L.map(j=>{const s=stat(j.rank);const m=mej[j.id];
    return `<div class="card jug ${j.rank===1?'camp':''}" data-id="${j.id}"><div class="rk">${j.rank===1?'🏆':'#'+j.rank}</div><img src="fotos/p${j.id}.jpg" alt="" loading="lazy"><div class="n"><b>${esc(j.nombre)}</b><span style="font-size:13px;color:#556">${j.bandera} ${esc(j.pais)}${j.rank===1?' · <b style="display:inline;color:#b8860b">Campeón</b>':''}</span>
