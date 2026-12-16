@@ -132,4 +132,4 @@ function simPlano(v,loft,S){
   return x;
 }
 function gauss(){let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
-if(typeof module!=='undefined')module.exports={CANCHAS,simular,velParaDistancia,loftDe,statsDe,superficie,gauss,HOYO_R};
+if(typeof module!=="undefined")module.exports={CANCHAS,simular,velParaDistancia,loftDe,statsDe,superficie,gauss,HOYO_R};
