@@ -62,7 +62,8 @@ function statsDe(rank){
 function loftDe(D){if(D<14)return 0;return (8+22*Math.min(1,(D-14)/50))*Math.PI/180}
 
 // Simula un tiro. dir en radianes (0 = +x, π/2 = +y). Devuelve {pts, fin:'quieta'|'hoyo'|'agua'|'fuera', x,y, sup}
-function simular(h,x0,y0,v,dir,loft,viento,paso){
+function simular(h,x0,y0,v,dir,loft,viento,paso,rnd){
+  const R=rnd||Math.random;
   let x=x0,y=y0,z=.02,vh=v*Math.cos(loft),vz=v*Math.sin(loft),vx=vh*Math.cos(dir),vy=vh*Math.sin(dir);
   const pts=[[x,y,z]],ev=[];let t=0,fin='quieta',pasada=false,dprev=9;
   const hy=h.hoyo;
@@ -92,12 +93,12 @@ function simular(h,x0,y0,v,dir,loft,viento,paso){
         if((sp<1.8&&dh<.8)||(sp<HOYO_VMAX&&dh<.5)){fin='hoyo';pts.push([x,y,0]);x=hy[0];y=hy[1];break}
         if(!pasada&&dh>dprev){ // punto de mayor acercamiento: ¿palo, borde o pasa de largo?
           pasada=true;
-          if(dprev<.32&&sp>=HOYO_VMAX&&sp<9&&Math.random()<.55){
+          if(dprev<.32&&sp>=HOYO_VMAX&&sp<9&&R()<.55){
             ev.push({i:pts.length,tipo:'palo'});
             if(sp<6){fin='hoyo';pts.push([x,y,0]);x=hy[0];y=hy[1];break}
             vx*=-.3;vy*=-.3;
-          }else if(dprev<.85&&sp<HOYO_VMAX*1.7&&Math.random()<.65){
-            const a=(Math.random()<.5?-1:1)*(.4+Math.random()*.6),c=Math.cos(a),sn=Math.sin(a),k=.8;
+          }else if(dprev<.85&&sp<HOYO_VMAX*1.7&&R()<.65){
+            const a=(R()<.5?-1:1)*(.4+R()*.6),c=Math.cos(a),sn=Math.sin(a),k=.8;
             const nvx=(vx*c-vy*sn)*k,nvy=(vx*sn+vy*c)*k;vx=nvx;vy=nvy;ev.push({i:pts.length,tipo:'borde'});
           }
         }
