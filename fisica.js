@@ -64,7 +64,7 @@ function loftDe(D){if(D<14)return 0;return (8+22*Math.min(1,(D-14)/50))*Math.PI/
 // Simula un tiro. dir en radianes (0 = +x, π/2 = +y). Devuelve {pts, fin:'quieta'|'hoyo'|'agua'|'fuera', x,y, sup}
 function simular(h,x0,y0,v,dir,loft,viento,paso){
   let x=x0,y=y0,z=.02,vh=v*Math.cos(loft),vz=v*Math.sin(loft),vx=vh*Math.cos(dir),vy=vh*Math.sin(dir);
-  const pts=[[x,y,z]];let t=0,fin='quieta';
+  const pts=[[x,y,z]],ev=[];let t=0,fin='quieta',pasada=false,dprev=9;
   const hy=h.hoyo;
   for(let i=0;i<120*40;i++){
     t+=DT;
@@ -77,7 +77,7 @@ function simular(h,x0,y0,v,dir,loft,viento,paso){
         z=0;const s=superficie(h,x,y);
         if(s==='agua'){fin='agua';pts.push([x,y,0]);break}
         if(s==='fuera'){fin='fuera';pts.push([x,y,0]);break}
-        if(Math.hypot(x-hy[0],y-hy[1])<HOYO_R&&Math.hypot(vx,vy)<HOYO_VMAX*1.3){fin='hoyo';x=hy[0];y=hy[1];pts.push([x,y,0]);break}
+        if(Math.hypot(x-hy[0],y-hy[1])<HOYO_R&&Math.hypot(vx,vy)<HOYO_VMAX*1.3){fin='hoyo';pts.push([x,y,0]);x=hy[0];y=hy[1];break}
         const S=SUP[s],f=1-(1-S.hb)*Math.min(1,Math.abs(vz)/5);vz=-vz*S.eb;vx*=f;vy*=f;if(Math.abs(vz)<1)vz=0;
       }
     }else{ // rodando
@@ -86,7 +86,23 @@ function simular(h,x0,y0,v,dir,loft,viento,paso){
       if(s==='fuera'){fin='fuera';break}
       const sp=Math.hypot(vx,vy),S=SUP[s];
       if(arbolEn(h,x,y,0,x0,y0)){vx*=.2;vy*=.2}
-      if(Math.hypot(x-hy[0],y-hy[1])<HOYO_R&&sp<HOYO_VMAX){fin='hoyo';x=hy[0];y=hy[1];pts.push([x,y,0]);break}
+      {const dh=Math.hypot(x-hy[0],y-hy[1]);
+       if(dh>1.7){pasada=false;dprev=9}
+       else if(dh<HOYO_R){
+        if((sp<1.8&&dh<.8)||(sp<HOYO_VMAX&&dh<.5)){fin='hoyo';pts.push([x,y,0]);x=hy[0];y=hy[1];break}
+        if(!pasada&&dh>dprev){ // punto de mayor acercamiento: ¿palo, borde o pasa de largo?
+          pasada=true;
+          if(dprev<.32&&sp>=HOYO_VMAX&&sp<9&&Math.random()<.55){
+            ev.push({i:pts.length,tipo:'palo'});
+            if(sp<6){fin='hoyo';pts.push([x,y,0]);x=hy[0];y=hy[1];break}
+            vx*=-.3;vy*=-.3;
+          }else if(dprev<.85&&sp<HOYO_VMAX*1.7&&Math.random()<.65){
+            const a=(Math.random()<.5?-1:1)*(.4+Math.random()*.6),c=Math.cos(a),sn=Math.sin(a),k=.8;
+            const nvx=(vx*c-vy*sn)*k,nvy=(vx*sn+vy*c)*k;vx=nvx;vy=nvy;ev.push({i:pts.length,tipo:'borde'});
+          }
+        }
+        dprev=dh;
+       }}
       const dec=S.dec*(h.lluvia&&s!=='arena'?1.3:1),ns=Math.max(0,sp-dec*DT);if(sp>0){vx*=ns/sp;vy*=ns/sp}
       let ax=0,ay=0;if(h.pend)for(const z of h.pend)if(Math.hypot(x-z[0],y-z[1])<z[2]){ax+=z[3];ay+=z[4]}
       vx+=ax*DT;vy+=ay*DT;
@@ -96,7 +112,7 @@ function simular(h,x0,y0,v,dir,loft,viento,paso){
     if(i%(paso||4)===0)pts.push([x,y,z]);
   }
   pts.push([x,y,0]);
-  return {pts,fin,x,y,sup:superficie(h,x,y),t};
+  return {pts,fin,x,y,sup:superficie(h,x,y),t,ev};
 }
 // Velocidad inicial para que, sobre superficie llana de 'sup', la pelota recorra D metros
 const _tabla={};
