@@ -17,6 +17,9 @@ html,body{margin:0;height:100%;overflow:hidden;background:#87b8e8;font-family:sy
 #btns button.on{background:#D7263D;color:#fff}#btns button b{display:block;font-size:20px}
 #aviso{position:fixed;left:50%;top:calc(158px + env(safe-area-inset-top));transform:translate(-50%,-8px);background:rgba(20,28,40,.8);color:#fff;padding:8px 16px;border-radius:14px;font-size:18px;font-weight:800;text-align:center;opacity:0;transition:.25s;pointer-events:none;z-index:6;max-width:86%;line-height:1.25}
 #aviso.on{opacity:1;transform:translate(-50%,0)}
+#aviso.abajo{top:auto;bottom:calc(18px + env(safe-area-inset-bottom));transform:translate(-50%,10px);background:rgba(20,28,40,.72);font-size:15px;padding:6px 14px;max-width:80%}
+#aviso.abajo.on{transform:translate(-50%,0)}
+#aviso.abajo .sub{font-size:14px;font-weight:700;opacity:1}
 #aviso img{height:56px!important;float:left;margin:0 10px 0 0!important}
 #aviso .sub{font-size:13px;font-weight:500;opacity:.9}
 #lect{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%);background:rgba(0,0,0,.6);color:#fff;font-weight:700;padding:6px 14px;border-radius:12px;font-size:15px;z-index:5;display:none}
@@ -379,7 +382,7 @@ const bolaP={x:0,y:0,z:0};
 function nuevoViento(){if(V){viento=BOT.viento(h,V.seed,hoyoI,golpes,DIF().vient);return}const b=h.viento,k=(.75+Math.random()*.5)*DIF().vient,rot=(Math.random()-.5)*.7,c=Math.cos(rot),s=Math.sin(rot);viento=[(b[0]*c-b[1]*s)*k,(b[0]*s+b[1]*c)*k]}
 const dist=()=>Math.hypot(h.hoyo[0]-bolaP.x,h.hoyo[1]-bolaP.y),headingHoyo=()=>Math.atan2(h.hoyo[1]-bolaP.y,h.hoyo[0]-bolaP.x);
 function hud(){panelRival();const v=Math.hypot(viento[0],viento[1]);$('hud').innerHTML=`<div class="p"><b>${jug.bandera} ${esc(jug.nombre.split(' ')[0])}</b>${CHAPAS[jug.id]?' 🏆':''}<br>Hoyo ${hoyoI+1}/${NHJ} · Par ${h.par}<br><span style="color:#667">Acum. ${acum()}</span></div><div class="p">Golpes<br><b>${golpes}</b><span style="color:#889;font-size:12px"> / ${tope}</span></div><div class="p">Al hoyo<br><b id="dh">${Math.round(dist())} m</b></div><div class="p" style="margin-left:auto">Viento<br><span id="wf" style="display:inline-block;font-size:17px">➤</span> <b>${Math.round(v*3.6*1.5)}</b> km/h${rain?'<br>🌧️':''}</div>`}
-function aviso(html,ms){const a=$('aviso');a.className='';a.innerHTML=html;void a.offsetWidth;a.classList.add('on');clearTimeout(aviso.t);aviso.t=setTimeout(()=>a.classList.remove('on'),ms||1500)}
+function aviso(html,ms,cls){const a=$('aviso');a.className=cls||'';a.innerHTML=html;void a.offsetWidth;a.classList.add('on');clearTimeout(aviso.t);aviso.t=setTimeout(()=>a.classList.remove('on'),ms||1500)}
 function botones(){const b=$('balto');b.classList.toggle('on',alto);b.innerHTML=alto?'<b>⤴</b>Tiro alto':'<b>⤵</b>Tiro bajo'}
 $('balto').onclick=()=>{if(estado!=='aim'||!esMiTurno())return;alto=!alto;botones();ac();aviso(alto?'⤴ Tiro alto<div class="sub">Pasa los árboles y cae blando, pero se desvía más</div>':'⤵ Tiro bajo<div class="sub">Más rodado, los árboles lo frenan</div>',1400)};
 $('bver').onclick=()=>{if(estado!=='aim'||!esMiTurno())return;estado='intro';introT=0;primera=false;$('ayuda').textContent=''};
@@ -424,8 +427,8 @@ function cierraHoyo(levantada){
   if(!levantada){celeb=true;celebT=0;estado='celeb';plP=null}else estado='celeb';
   if(V)ponReac(!levantada&&bu<=0?'puno':'neutro');else{ponReac(!levantada&&bu<=0?'gana':(!levantada&&bu===1?'empata':'pierde'));if(!levantada&&bu<=0){SND.bien();confeti()}else if(bu>=2||levantada)SND.abucheo()}
   if(!V&&!levantada&&bu<=0)SND.vitoreo();
-  aviso(`<img src="fotos/p${jug.id}.jpg" style="border-radius:7px"><span style="color:${c}">${n}</span><div class="sub">${golpes} golpe${golpes>1?'s':''} · par ${h.par} · acum. ${acum()}</div><div style="clear:both"></div>`,3400);
-  const mi=hoyoI;if(V){vsMiFin(mi);return}setTimeout(()=>{if(!jugando||hoyoI!==mi)return;if(mi+1<NH)cargaHoyo(mi+1);else pantallaFinal()},3800);
+  aviso(`<img src="fotos/p${jug.id}.jpg" style="border-radius:7px"><span style="color:${c}">${n}</span><div class="sub">${golpes} golpe${golpes>1?'s':''} · par ${h.par} · acum. ${acum()}</div><div style="clear:both"></div>`,5000,'abajo');
+  const mi=hoyoI;if(V){vsMiFin(mi);return}setTimeout(()=>{if(!jugando||hoyoI!==mi)return;if(mi+1<NH)cargaHoyo(mi+1);else pantallaFinal()},5400);
 }
 function pantallaFinal(){
   jugando=false;document.body.classList.remove('jugando');sonidoLluvia(false);
@@ -497,9 +500,9 @@ function vsResuelve(mi){
     const neutro=V.real&&yo<0,gane=neutro||w===yo;
     ch=neutro?`<b>${nom[w]}</b>: ${frase(GASTA,nom[l])}`:gane?frase(GASTA,nom[l]):'😤 '+frase(BRONCA,nom[w]);
     if(gane){SND.vitoreo();confeti()}else{SND.abucheo();animoP=.9}}
-  aviso(`<span style="color:${a===b?'#fff':'#f2b705'}">${t}</span><div class="sub">${esc(nA)} ${a} · ${esc(nB)} ${b} &nbsp;|&nbsp; Hoyos ${ma} – ${mb}</div><div class="sub" style="margin-top:5px;font-size:15px;font-weight:800;color:#fff">${ch}</div>`,3200);panelRival();
+  aviso(`<span style="color:${a===b?'#fff':'#f2b705'}">${t} · ${a} a ${b}</span><div class="sub">${ch}</div>`,5000,'abajo');panelRival();
   setTimeout(()=>{if(!V||!jugando||hoyoI!==mi)return;
-    if(mi+1<NHJ)cargaHoyo(mi+1);else pantallaFinalVs()},TV(3400))}
+    if(mi+1<NHJ)cargaHoyo(mi+1);else pantallaFinalVs()},TV(5300))}
 function pantallaFinalVs(){
   jugando=false;document.body.classList.remove('jugando');sonidoLluvia(false);
   const A=J.find(j=>j.id===V.pa),B=J.find(j=>j.id===V.pb),ta=V.res.reduce((x,r)=>x+r.a,0),tb=V.res.reduce((x,r)=>x+r.b,0),[ma,mb]=marcador();
@@ -963,7 +966,11 @@ function camaras(dt){
     const pl=PJ.G.position;tl=b0.clone().lerp(pl,.55).addScaledVector(f,.6);tl.y=b0.y+.9;k=2.6}
   else if(estado==='chase'){const tmp=ballVel.clone();tmp.y=0;if(tmp.lengthSq()>.05){tmp.normalize();chaseDir.lerp(tmp,Math.min(1,dt*3)).normalize()}tp=b.clone().addScaledVector(chaseDir,-9).add(new V3(0,3.4,0));tl=b.clone().addScaledVector(chaseDir,10);tl.y=b.y+.5;k=3.2}
   else if(estado==='agua'||estado==='hoyo'){tp=b.clone().addScaledVector(chaseDir,-8).add(new V3(0,3.2,0));tl=b.clone();k=2.5}
-  else{const hp=wp(h.hoyo[0],h.hoyo[1],0),a=CT()*.4+Math.PI*.2+.55;const rc=reac?5.8:4.2;tp=hp.clone().add(new V3(Math.cos(a)*rc,reac?2.0:1.7,Math.sin(a)*rc));tl=hp.clone().add(new V3(Math.cos(a-.6)*.9,1.1,Math.sin(a-.6)*.9));k=4}
+  else{const hp=wp(h.hoyo[0],h.hoyo[1],0),a=CT()*.4+Math.PI*.2+.55;
+    const ps=reac?[0,1].filter(q=>reac.k[q]&&AVS[q].G.visible).map(q=>AVS[q].G.position):[];
+    if(ps.length){const c=new V3();ps.forEach(p=>c.add(p));c.multiplyScalar(1/ps.length);const rc=ps.length>1?5.2:3.5;tp=c.clone().add(new V3(Math.cos(a)*rc,1.45,Math.sin(a)*rc));tl=c.clone().add(new V3(0,1.1,0))}
+    else{tp=hp.clone().add(new V3(Math.cos(a)*4.2,1.7,Math.sin(a)*4.2));tl=hp.clone().add(new V3(Math.cos(a-.6)*.9,1.1,Math.sin(a-.6)*.9))}
+    k=4}
   if(window.__camOv){const o=window.__camOv,g=PJ.G,fd=new V3(0,0,-1).applyQuaternion(g.quaternion);tp.copy(g.position).addScaledVector(fd,o.d).add(new V3(0,o.h,0));tl.copy(g.position).add(new V3(0,1.2,0));k=40}
   const gy=heightAt(tp.x,-tp.z)+1.1;if(tp.y<gy)tp.y=gy;
   if(!camInit){camPos.copy(tp);camLook.copy(tl);camInit=true}else{const a=1-Math.exp(-dt*k);camPos.lerp(tp,a);camLook.lerp(tl,Math.min(1,a*1.4))}
