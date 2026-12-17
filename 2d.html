@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#D7263D"><title>Mini Golf · Mundialito Elite</title>
+<meta name="theme-color" content="#D7263D"><title>FootGolf · Mundialito Elite</title>
 <style>
 :root{--rojo:#D7263D;--rojo2:#b81d31;--bg:#eef0f3;--tx:#1b2330}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -40,7 +40,7 @@ header button{background:rgba(255,255,255,.18);border:0;color:#fff;border-radius
 #ayuda{position:absolute;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom));text-align:center;color:#fff;font-size:13px;text-shadow:0 1px 3px #000;pointer-events:none;z-index:4}
 table{width:100%;border-collapse:collapse;font-size:15px}td,th{padding:7px 4px;text-align:center;border-bottom:1px solid #eee}
 </style></head><body>
-<header><b id="ttl">⛳ Mini Golf · Mundialito</b><button id="bsnd">🔊</button><button id="bsal">Salir</button></header>
+<header><b id="ttl">⚽ FootGolf · Mundialito</b><button id="bsnd">🔊</button><button id="bsal">Salir</button></header>
 <div id="pantalla"></div>
 <div id="juego"><canvas id="cv"></canvas><div id="hud"></div><div id="btns"><button id="balto"><b>⤴</b>Tiro alto</button><button id="bver"><b>👁</b>Ver hoyo</button></div><div id="aviso"></div><div id="ayuda"></div></div>
 <script src="datos.js"></script><script src="fisica.js"></script>
@@ -60,7 +60,7 @@ $('bsnd').onclick=()=>{sonido=!sonido;ls.s('snd',sonido);$('bsnd').textContent=s
 // ---------- selección de jugador ----------
 const stat=r=>{const t=(64-r)/63;return {pot:Math.round(72+28*t),pun:Math.round(62+38*t),put:Math.round(66+34*t)}};
 function pantallaSel(filtro){
-  $('juego').classList.remove('on');$('ttl').textContent='⛳ Mini Golf · Mundialito';$('bsal').style.display='none';
+  $('juego').classList.remove('on');$('ttl').textContent='⚽ FootGolf · Mundialito';$('bsal').style.display='none';
   const P=$('pantalla');P.classList.add('on');const mej=ls.g('mejor9',{});
   const f=(filtro||'').toLowerCase().trim();
   const L=J.filter(j=>!f||(j.nombre+' '+j.pais).toLowerCase().includes(f));
@@ -182,7 +182,7 @@ function despuesDelTiro(){
   $('ayuda').textContent=dist()<14?'Putt: arrastrá suave hacia atrás':'Arrastrá hacia atrás y soltá';
 }
 function nombreResultado(g,par){
-  if(g===1)return ['⛳ ¡HOYO EN UNO!','#f2b705'];
+  if(g===1)return ['⚽ ¡HOYO EN UNO!','#f2b705'];
   const d=g-par;
   return d<=-3?['🦅 ¡Albatros!','#f2b705']:d===-2?['🦅 ¡Eagle!','#f2b705']:d===-1?['🐦 ¡Birdie!','#2ecc71']:d===0?['👏 Par','#2ecc71']:d===1?['Bogey','#fff']:d===2?['Doble bogey','#fff']:['+'+d,'#fff'];
 }
@@ -206,7 +206,7 @@ function pantallaFinal(){
   <table style="margin:10px 0;font-size:14px"><tr><th>Hoyo</th><th>Par</th><th>Golpes</th><th></th></tr>${CANCHAS.map((c,i)=>`<tr><td style="text-align:left">${i+1}. ${esc(c.nombre.split('·')[1].trim())}</td><td>${c.par}</td><td><b>${tarjeta[i]}</b></td><td>${nombreResultado(tarjeta[i],c.par)[0]}</td></tr>`).join('')}<tr><td style="text-align:left"><b>Total</b></td><td><b>${PAR_TOT}</b></td><td><b>${tot}</b></td><td></td></tr></table>
   <button class="btn" id="otra" style="width:100%;margin-bottom:8px">🔁 Jugar de nuevo con ${esc(jug.nombre.split(' ')[0])}</button><button class="btn g" id="elegir" style="width:100%;margin-bottom:8px">👥 Elegir otro jugador</button>${navigator.share?'<button class="btn g" id="comp" style="width:100%">📤 Compartir resultado</button>':''}</div>`;
   $('otra').onclick=()=>empezar(jug.id);$('elegir').onclick=()=>pantallaSel();
-  if($('comp'))$('comp').onclick=()=>navigator.share({text:`Hice ${tot} golpes (${d>0?'+':''}${d}) en los 9 hoyos del Mini Golf del Mundialito Elite jugando con ${jug.nombre} ${jug.bandera}. ¿Me ganás?`}).catch(()=>{});
+  if($('comp'))$('comp').onclick=()=>navigator.share({text:`Hice ${tot} golpes (${d>0?'+':''}${d}) en los 9 hoyos del FootGolf del Mundialito Elite jugando con ${jug.nombre} ${jug.bandera}. ¿Me ganás?`}).catch(()=>{});
 }
 $('bsal').onclick=()=>{if(confirm('¿Salir de la partida?')){fin=true;anim=null;pantallaSel()}};
 // ---------- entrada ----------

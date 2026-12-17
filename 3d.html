@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#D7263D"><title>Mini Golf 3D · prueba</title>
+<meta name="theme-color" content="#D7263D"><title>FootGolf 3D · prueba</title>
 <style>
 :root{--rojo:#D7263D}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -223,7 +223,7 @@ function terminar(){
   bolaP.x=r.x;bolaP.y=r.y;bolaP.z=0;if(golpes>=tope){aviso('Levantás la pelota',1500);setTimeout(cierraHoyo,1300);estado='hoyo';return}
   nuevoTurno();
 }
-function cierraHoyo(){celeb=true;estado='celeb';celebT=0;const bu=golpes-h.par;const n=golpes===1?'⛳ ¡HOYO EN UNO!':bu<=-3?'🦅 ¡Albatros!':bu===-2?'🦅 ¡Eagle!':bu===-1?'🐦 ¡Birdie!':bu===0?'👏 Par':bu===1?'Bogey':bu===2?'Doble bogey':'+'+bu;
+function cierraHoyo(){celeb=true;estado='celeb';celebT=0;const bu=golpes-h.par;const n=golpes===1?'⚽ ¡HOYO EN UNO!':bu<=-3?'🦅 ¡Albatros!':bu===-2?'🦅 ¡Eagle!':bu===-1?'🐦 ¡Birdie!':bu===0?'👏 Par':bu===1?'Bogey':bu===2?'Doble bogey':'+'+bu;
   if(bu<=0){SND.bien();for(let i=0;i<260;i++){const a=Math.random()*6.28,s=2+Math.random()*7;brota(h.hoyo[0]+Math.cos(a)*.5,hy0+1,-h.hoyo[1]+Math.sin(a)*.5,Math.cos(a)*s,6+Math.random()*9,Math.sin(a)*s,2.6,[0xd7263d,0xf2b705,0x2ecc71,0x3b8fd0,0xffffff][i%5])}}
   aviso(`<img src="fotos/p${jug.id}.jpg" style="height:90px;border-radius:9px;display:block;margin:0 auto 6px">${n}<div style="font-size:16px;font-weight:600">${golpes} golpe${golpes>1?'s':''} · par ${h.par}</div>`,3500);
   setTimeout(()=>{$('fin1').innerHTML=`<div style="font-size:20px;font-weight:800">${n}</div><div style="margin:6px 0">${golpes} golpes en ${esc(h.nombre)}</div><button onclick="location.reload()">🔁 Jugar de nuevo</button><button onclick="location.href='index.html'">Versión 2D</button>`;$('fin').style.display='flex'},4200)}
