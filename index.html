@@ -157,12 +157,27 @@ body.sala #chat{z-index:12;left:max(8px,calc(50% - 260px));right:max(8px,calc(50
 body.zurdo #chtoast{left:auto;right:8px}body:not(.jugando):not(.sala) #chtoast{display:none}
 #chtoast div{background:rgba(14,22,34,.82);color:#fff;border-radius:12px;padding:6px 10px;font-size:13.5px;line-height:1.3;animation:chEntra .25s ease-out}#chtoast b{color:#ffd966}
 @keyframes chEntra{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+/* barra de fuerza de dos toques (como rocco-footgolf) */
+#swing{position:fixed;left:14px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:5;display:none;flex-direction:column;align-items:center;gap:6px;width:84px;touch-action:none;-webkit-user-select:none;user-select:none}
+body.jugando #swing.on{display:flex}body.zurdo #swing{left:auto;right:14px}
+#swm{font-size:12px;font-weight:700;color:#fff;background:rgba(14,22,34,.62);border-radius:8px;padding:2px 7px;white-space:nowrap;font-variant-numeric:tabular-nums}
+#swing .tubo{position:relative;width:26px;height:min(210px,34vh);border-radius:13px;background:rgba(14,22,34,.62);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.22);overflow:hidden}
+#swing .tubo i{position:absolute;left:0;right:0;display:block}
+#swz{background:linear-gradient(transparent,rgba(80,220,120,.85) 30%,rgba(80,220,120,.85) 70%,transparent)}
+#swl{background:linear-gradient(#ffd966,#d7263d);opacity:.9}
+#swh{height:2px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.35)}#swh::after{content:'';position:absolute;right:-1px;top:-4px;border:5px solid transparent;border-right-color:#fff}
+#swf{height:3px;background:#ffd966}
+#swn{height:4px;margin-bottom:-2px;background:#fff;box-shadow:0 0 6px #fff;left:-2px!important;right:-2px!important}
+#bpat{width:76px;height:76px;border-radius:50%;border:0;background:#d7263d;color:#fff;font-size:14px;font-weight:900;letter-spacing:.5px;box-shadow:0 3px 0 #8e1426,0 4px 14px rgba(0,0,0,.35);touch-action:none}
+#bpat:active{transform:translateY(2px);box-shadow:0 1px 0 #8e1426,0 2px 8px rgba(0,0,0,.35)}#bpat.baja{background:#1f7a45;box-shadow:0 3px 0 #0f4426,0 4px 14px rgba(0,0,0,.35)}
+body.ctlbarra #chtoast{left:108px}body.ctlbarra.zurdo #chtoast{left:auto;right:108px}
+@media(orientation:landscape) and (max-height:520px){#swing .tubo{height:min(150px,38vh)}#bpat{width:64px;height:64px;font-size:12px}}
 </style></head><body>
 <canvas id="c3"></canvas>
 <div id="hud"></div>
 <div id="top2"><button id="bsal" title="Salir" aria-label="Salir">✕</button><button id="bopc" title="Opciones" aria-label="Opciones">⚙</button><button id="btar" title="Tarjeta de juego" aria-label="Tarjeta de juego"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M2.5 10h19M2.5 14.5h19M8 5v14M13 5v14"/></svg></button><button id="bsnd" title="Sonido" aria-label="Sonido">🔊</button><button id="bchat" class="chb" title="Chat escrito" aria-label="Chat escrito"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/></svg><span class="nb"></span></button><button id="bvoz" class="chb" title="Entrar al chat de voz" aria-label="Entrar al chat de voz"></button></div>
 <div id="fps"></div><script>if(/[?&]fps=1/.test(location.search))document.body.classList.add('verfps')</script><div id="btns"><button id="balto"><b>⤵</b>Tiro bajo</button><button id="bver"><b>🎥</b>Ver hoyo</button></div>
-<div id="chat" role="dialog" aria-label="Chat de la partida"><div class="ct"><span>Chat de la partida</span><button type="button" id="chx" aria-label="Cerrar chat">✕</button></div><div id="chvz"></div><div id="chl" aria-live="polite"></div><div id="chr"></div><form id="chf" autocomplete="off"><input id="chin" type="text" maxlength="140" enterkeyhint="send" autocomplete="off" autocorrect="on" autocapitalize="sentences" placeholder="Escribí un mensaje…" aria-label="Mensaje"><button type="submit" aria-label="Enviar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 3 10 14M21 3l-7 18-4-7-7-4z"/></svg></button></form></div><div id="chtoast"></div><div id="riv"></div><div id="espera"></div><div id="aviso"></div><div id="lect"></div><div id="ayuda"></div>
+<div id="chat" role="dialog" aria-label="Chat de la partida"><div class="ct"><span>Chat de la partida</span><button type="button" id="chx" aria-label="Cerrar chat">✕</button></div><div id="chvz"></div><div id="chl" aria-live="polite"></div><div id="chr"></div><form id="chf" autocomplete="off"><input id="chin" type="text" maxlength="140" enterkeyhint="send" autocomplete="off" autocorrect="on" autocapitalize="sentences" placeholder="Escribí un mensaje…" aria-label="Mensaje"><button type="submit" aria-label="Enviar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 3 10 14M21 3l-7 18-4-7-7-4z"/></svg></button></form></div><div id="chtoast"></div><div id="swing" aria-label="Barra de fuerza"><div id="swm"></div><div class="tubo"><i id="swz"></i><i id="swl"></i><i id="swh"></i><i id="swf"></i><i id="swn"></i></div><button id="bpat" type="button">PATEAR</button></div><div id="riv"></div><div id="espera"></div><div id="aviso"></div><div id="lect"></div><div id="ayuda"></div>
 <div id="opc"><div class="m"></div></div><div id="tarj"><div class="m"></div></div><div id="pantalla"></div><div id="carga">Cargando…</div>
 <script src="datos.js"></script><script src="fisica.js"></script><script src="navarro.js"></script><script src="bot.js"></script><script src="net.js"></script>
 <script type="module">
@@ -630,9 +645,9 @@ function setJugador(id,k){k=k||0;const P=AVS[k];P.jug=J.find(j=>j.id===id);P.ST=
 function mostrarJuego(){document.body.style.removeProperty('--vs-top');document.body.style.removeProperty('--vs-aviso');$('pantalla').classList.remove('on');document.body.classList.add('jugando');document.body.classList.toggle('vs',!!V);jugando=true;resize()}
 function empezar(id){V=null;NHJ=NH;AVS.forEach((a,k)=>a.G.visible=k===0);activa(0);setJugador(id);hoyoI=0;tarjeta=[];alto=false;mostrarJuego();cargaHoyo(0);panelRival()}
 function abreOpciones(){const o=$('opc'),m=o.querySelector('.m');
-  const pinta=()=>{const bloq=!!(V&&V.red);m.innerHTML=`<h3>⚙ Opciones de juego</h3><div style="color:#667;font-size:13px">${bloq?'Dificultad: la eligió el anfitrión y es la misma para toda la sala':'Dificultad (se aplica desde el próximo golpe)'}</div>`+Object.entries(DIFS).map(([k,d])=>`<button class="dif ${k===difK?'on':''}" data-k="${k}"${bloq?` disabled style="opacity:${k===difK?1:.4}"`:''}><b>${d.n}${k===difK?' ✓':''}</b>${d.d}</button>`).join('')+`${jugando?'':`<div style="color:#667;font-size:13px;margin:8px 0 4px">Cancha</div><div style="display:flex;gap:6px;margin-bottom:6px">${Object.entries(NAVARRO.CURSOS).map(([k,c])=>`<button class="cur" data-k="${k}" style="flex:1;padding:8px 3px;border:2px solid ${k===cursoK?'#d7263d':'#d5d9e0'};border-radius:10px;background:#fff;font-size:12px;font-weight:800">${c.n.replace('Navarro · ','Navarro<br>')}</button>`).join('')}</div>`}<div style="color:#667;font-size:13px;margin:8px 0 4px">Botines</div><div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px">${BOTAS.map((b,i)=>`<button class="bot" data-b="${i}" style="flex:1 0 22%;padding:7px 2px;border:2px solid ${i===botaK?'#d7263d':'#d5d9e0'};border-radius:10px;background:#fff;font-size:11px;font-weight:700"><span style="display:block;height:16px;border-radius:8px;margin-bottom:3px;background:${b[1]==='auto'?'linear-gradient(90deg,#75aadb,#fff,#75aadb)':b[1]}"></span>${b[0]}</button>`).join('')}</div><div style="color:#667;font-size:13px;margin:8px 0 4px">Balón BIRDIE</div><div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px">${BOLAS.map((b,i)=>`<button class="bol" data-k="${i}" style="flex:1 0 22%;padding:6px 2px;border:2px solid ${i===bolaK?'#d7263d':'#d5d9e0'};border-radius:10px;background:#fff;font-size:10px;font-weight:700"><img src="${urlBola(i)}" style="width:44px;height:44px;display:block;margin:0 auto 2px">${b.n.replace('Birdie ','')}</button>`).join('')}</div><button class="dif" id="ovic"><b>Pucho, cerveza y agua: ${vicios?'activado ✓':'apagado'}</b>Gvirtz y Caballero fuman, Caballero toma cerveza, los demás toman agua</button><button class="dif" id="ohin"><b>Hinchada (aplauso y "¡Vamos nene!"): ${ls.g('hinchada',true)?'activada ✓':'apagada'}</b>Aplausos y canto en los festejos</button><button class="dif" id="osnd"><b>Sonido: ${sonido?'activado 🔊':'apagado 🔇'}</b>Efectos, y sonido de la lluvia</button><button class="btn" id="ocer" style="margin-top:10px">Listo</button>`;
+  const pinta=()=>{const bloq=!!(V&&V.red);m.innerHTML=`<h3>⚙ Opciones de juego</h3><div style="color:#667;font-size:13px">${bloq?'Dificultad: la eligió el anfitrión y es la misma para toda la sala':'Dificultad (se aplica desde el próximo golpe)'}</div>`+Object.entries(DIFS).map(([k,d])=>`<button class="dif ${k===difK?'on':''}" data-k="${k}"${bloq?` disabled style="opacity:${k===difK?1:.4}"`:''}><b>${d.n}${k===difK?' ✓':''}</b>${d.d}</button>`).join('')+`${jugando?'':`<div style="color:#667;font-size:13px;margin:8px 0 4px">Cancha</div><div style="display:flex;gap:6px;margin-bottom:6px">${Object.entries(NAVARRO.CURSOS).map(([k,c])=>`<button class="cur" data-k="${k}" style="flex:1;padding:8px 3px;border:2px solid ${k===cursoK?'#d7263d':'#d5d9e0'};border-radius:10px;background:#fff;font-size:12px;font-weight:800">${c.n.replace('Navarro · ','Navarro<br>')}</button>`).join('')}</div>`}<div style="color:#667;font-size:13px;margin:8px 0 4px">Botines</div><div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px">${BOTAS.map((b,i)=>`<button class="bot" data-b="${i}" style="flex:1 0 22%;padding:7px 2px;border:2px solid ${i===botaK?'#d7263d':'#d5d9e0'};border-radius:10px;background:#fff;font-size:11px;font-weight:700"><span style="display:block;height:16px;border-radius:8px;margin-bottom:3px;background:${b[1]==='auto'?'linear-gradient(90deg,#75aadb,#fff,#75aadb)':b[1]}"></span>${b[0]}</button>`).join('')}</div><div style="color:#667;font-size:13px;margin:8px 0 4px">Balón BIRDIE</div><div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px">${BOLAS.map((b,i)=>`<button class="bol" data-k="${i}" style="flex:1 0 22%;padding:6px 2px;border:2px solid ${i===bolaK?'#d7263d':'#d5d9e0'};border-radius:10px;background:#fff;font-size:10px;font-weight:700"><img src="${urlBola(i)}" style="width:44px;height:44px;display:block;margin:0 auto 2px">${b.n.replace('Birdie ','')}</button>`).join('')}</div><button class="dif" id="ovic"><b>Pucho, cerveza y agua: ${vicios?'activado ✓':'apagado'}</b>Gvirtz y Caballero fuman, Caballero toma cerveza, los demás toman agua</button><button class="dif" id="ohin"><b>Hinchada (aplauso y "¡Vamos nene!"): ${ls.g('hinchada',true)?'activada ✓':'apagada'}</b>Aplausos y canto en los festejos</button><button class="dif" id="octl"><b>Patear: ${ctrlK==='barra'?'barra de dos toques ✓':'arrastrando'}</b>${ctrlK==='barra'?'Mantené PATEAR, soltá en la fuerza y volvé a tocar en la franja verde. Tocá para volver a arrastrar':'Arrastrar hacia abajo y soltar. Tocá para usar la barra de dos toques'}</button><button class="dif" id="osnd"><b>Sonido: ${sonido?'activado 🔊':'apagado 🔇'}</b>Efectos, y sonido de la lluvia</button><button class="btn" id="ocer" style="margin-top:10px">Listo</button>`;
     m.querySelectorAll('.dif[data-k]').forEach(b=>b.onclick=()=>{if(V&&V.red)return;difK=b.dataset.k;ls.s('dif3d',difK);if(h&&jugando){tope=Math.max(golpes,h.par+DIF().extra);nuevoViento();hud()}pinta();if(!jugando&&$('buscar'))pantallaSel($('buscar').value)});
-    m.querySelectorAll('.cur').forEach(b=>b.onclick=()=>{setCurso(b.dataset.k,true);pinta();if(!jugando&&$('m5'))pantallaInicio()});m.querySelectorAll('.bol').forEach(b=>b.onclick=()=>{bolaK=+b.dataset.k;ls.s('pelota',bolaK);aplicaBola();mandaPiel();pinta()});$('ohin').onclick=()=>{ls.s('hinchada',!ls.g('hinchada',true));pinta()};$('ovic').onclick=()=>{vicios=!vicios;ls.s('vicios',vicios);pinta()};m.querySelectorAll('.bot').forEach(b=>b.onclick=()=>{botaK=+b.dataset.b;ls.s('bota',botaK);AVS.forEach(a=>a.jug&&aplicaBota(a));mandaPiel();pinta()});$('osnd').onclick=()=>{$('bsnd').onclick();pinta()};$('ocer').onclick=()=>{o.classList.remove('on');if(!jugando&&$('m5'))pantallaInicio()}};
+    m.querySelectorAll('.cur').forEach(b=>b.onclick=()=>{setCurso(b.dataset.k,true);pinta();if(!jugando&&$('m5'))pantallaInicio()});m.querySelectorAll('.bol').forEach(b=>b.onclick=()=>{bolaK=+b.dataset.k;ls.s('pelota',bolaK);aplicaBola();mandaPiel();pinta()});$('ohin').onclick=()=>{ls.s('hinchada',!ls.g('hinchada',true));pinta()};$('ovic').onclick=()=>{vicios=!vicios;ls.s('vicios',vicios);pinta()};m.querySelectorAll('.bot').forEach(b=>b.onclick=()=>{botaK=+b.dataset.b;ls.s('bota',botaK);AVS.forEach(a=>a.jug&&aplicaBota(a));mandaPiel();pinta()});$('osnd').onclick=()=>{$('bsnd').onclick();pinta()};$('octl').onclick=()=>{ctrlK=ctrlK==='barra'?'arrastre':'barra';ls.s('ctrl3d',ctrlK);SW.f='listo';SW.m=0;drag=null;giro=null;document.body.classList.toggle('ctlbarra',ctrlK==='barra');pintaBarra();if(jugando&&estado==='aim'&&esMiTurno())$('ayuda').textContent=ayudaTiro();pinta()};$('ocer').onclick=()=>{o.classList.remove('on');if(!jugando&&$('m5'))pantallaInicio()}};
   pinta();o.classList.add('on')}
 $('bopc').onclick=abreOpciones;
 // ---------- tarjeta de juego: cada hoyo jugado, todos los jugadores de la partida ----------
@@ -688,13 +703,17 @@ function cargaHoyo(i){
   aviso(`<div class="sub" style="color:#f2b705;font-weight:700">PAR ${h.par} · ${Math.round(dist())} m${rain?' · 🌧️ lluvia':''}</div>${esc(h.nombre.split('·')[1].trim())}<div class="sub">${esc(h.nota)}</div>`,3600);
 }
 const LOFT_ALTO=44*Math.PI/180,loftPara=D=>alto&&D>=5?Math.max(loftDe(D),LOFT_ALTO):loftDe(D);
-function tiro(pot,dir,ruido){return BOT.tiroGen(h,ST,bolaP.x,bolaP.y,pot,dir,ruido,alto,DIF().err)}
+// con la barra el error al azar baja (60%): la mayor parte la pone el timing del jugador, como en rocco-footgolf
+function tiro(pot,dir,ruido,tim){return BOT.tiroGen(h,ST,bolaP.x,bolaP.y,pot,dir,ruido,alto,DIF().err*(tim!=null?.6:1))}
 const wp=(x,y,z)=>new V3(x,heightAt(x,y)+z,-y),posBola=()=>wp(bolaP.x,bolaP.y,bolaP.z+RB);
 function entrada(r){const Pp=r.pts;let i=Pp.length-1;while(i>0&&['agua','fuera'].includes(superficie(h,Pp[i][0],Pp[i][1])))i--;let x=Pp[i][0],y=Pp[i][1];const j=Math.max(0,i-2),dx=x-Pp[j][0],dy=y-Pp[j][1],l=Math.hypot(dx,dy);if(l>.01){x-=dx/l*1.6;y-=dy/l*1.6}if(['agua','fuera'].includes(superficie(h,x,y))){x=Pp[i][0];y=Pp[i][1]}return {x,y}}
-function nuevoTurno(sinViento){if(V&&V.real&&!sinViento)realSiguiente();if(!sinViento)nuevoViento();progVs(false);aimT=headingHoyo();estado='aim';popT=(V&&V.real)?1:0;plP=null;hud();$('ayuda').textContent=dist()<14?'Toque corto: arrastrá hacia abajo (fuerza) y al costado (dirección)':'Arrastrá hacia abajo para la fuerza y al costado para apuntar · soltá para patear';if(V&&V.modo==='onreal'&&V.cur!==V.yo)$('ayuda').textContent='⏳ Turno de '+nom1(jug)+'… mirá cómo patea'}
-function patear(pot){
+const ayudaTiro=()=>ctrlK==='barra'?'Arrastrá al costado para apuntar · mantené PATEAR para la fuerza, soltá y tocá de nuevo en la franja verde':dist()<14?'Toque corto: arrastrá hacia abajo (fuerza) y al costado (dirección)':'Arrastrá hacia abajo para la fuerza y al costado para apuntar · soltá para patear';
+function nuevoTurno(sinViento){if(V&&V.real&&!sinViento)realSiguiente();if(!sinViento)nuevoViento();progVs(false);aimT=headingHoyo();estado='aim';popT=(V&&V.real)?1:0;plP=null;hud();$('ayuda').textContent=ayudaTiro();pintaBarra();if(V&&V.modo==='onreal'&&V.cur!==V.yo)$('ayuda').textContent='⏳ Turno de '+nom1(jug)+'… mirá cómo patea'}
+function patear(pot,tim){
   if(!esMiTurno()||estado!=='aim')return;
-  const t=tiro(pot,aimT,true),ss=nuevaSemilla(),r=simular(h,bolaP.x,bolaP.y,t.v,t.dir,t.loft,viento,2,BOT.mulberry(ss)),g0=golpes;
+  const t=tiro(pot,aimT,true,tim);if(tim!=null){const c=ctrlJ(),zurdo=GIO_ZURDO&&PJ&&PJ.esGio?-1:1;// temprano tira hacia adentro, tarde empuja hacia afuera
+    t.dir+=tim*BARRA.abre*DIF().err/c*zurdo*Math.PI/180;t.v*=1-BARRA.pierde*Math.abs(tim)/c}
+  const ss=nuevaSemilla(),r=simular(h,bolaP.x,bolaP.y,t.v,t.dir,t.loft,viento,2,BOT.mulberry(ss)),g0=golpes;
   if(r.fin==='agua'||r.fin==='fuera')r.ent=entrada(r);
   if(V&&V.modo==='onreal'&&V.red){V.ultTiro={t:'tiro',h:hoyoI,k:V.cur,g:g0,pot,aim:aimT,v:t.v,dir:t.dir,loft:t.loft,ss,fin:r.fin,x:r.x,y:r.y,sup:r.sup,ex:r.ent?r.ent.x:null,ey:r.ent?r.ent.y:null};V.red.enviar(V.ultTiro)}
   lanzar(r,pot,aimT,t.loft)}
@@ -703,7 +722,7 @@ function patearRemoto(m){
   const r=simular(h,bolaP.x,bolaP.y,m.v,m.dir,m.loft,viento,2,BOT.mulberry(m.ss));
   r.fin=m.fin;r.x=m.x;r.y=m.y;r.sup=m.sup;r.ent=m.ex!=null?{x:m.ex,y:m.ey}:null;aimT=m.aim;lanzar(r,m.pot,m.aim,m.loft)}
 function lanzar(r,pot,aim,loft){
-  golpes++;previa={x:bolaP.x,y:bolaP.y};pend={r};kick={t:0,pot,aim,b0:posBola().clone(),tipo:tipoGio(superficie(h,bolaP.x,bolaP.y),loft||0,pot)};estado='kick';hud();$('ayuda').textContent='';$('lect').style.display='none';prev.visible=false;[ringFin,ringCae,ringErr].forEach(m=>m.visible=false);
+  giro=null;golpes++;previa={x:bolaP.x,y:bolaP.y};pend={r};kick={t:0,pot,aim,b0:posBola().clone(),tipo:tipoGio(superficie(h,bolaP.x,bolaP.y),loft||0,pot)};estado='kick';hud();$('ayuda').textContent='';$('lect').style.display='none';prev.visible=false;[ringFin,ringCae,ringErr].forEach(m=>m.visible=false);
 }
 function terminar(){
   const r=anim.r;anim=null;
@@ -1282,7 +1301,7 @@ function ponBarraChat(){document.querySelectorAll('.lchat').forEach(b=>b.onclick
 setInterval(()=>{if(!(V&&V.red)&&LB&&VZ.on)vzMando({a:'est'})},5000);
 function chatSala(){if(V&&V.red&&LB){LB=null;chatAbre(false)}vzPoda();const x=sx(),c=x&&x.cod||'';if(CH.cod!==c){CH.cod=c;CH.ms=[];CH.nl=0;pintaChat();pintaBadge()}document.body.classList.toggle('red',!!(V&&V.red));document.body.classList.toggle('sala',!!LB&&!(V&&V.red));pintaVoz()}
 function chatAbre(si){CH.ab=si==null?!CH.ab:si;$('chat').classList.toggle('on',CH.ab);$('bchat').classList.toggle('on',CH.ab);
-  if(CH.ab){CH.nl=0;$('chtoast').innerHTML='';pintaChat();const a=document.activeElement;if(a&&a.blur&&a!==document.body)a.blur()}else{$('chin').blur()}pintaBadge()}
+  if(CH.ab){if(typeof swingCancela==='function')swingCancela();CH.nl=0;$('chtoast').innerHTML='';pintaChat();const a=document.activeElement;if(a&&a.blur&&a!==document.body)a.blur()}else{$('chin').blur()}pintaBadge()}
 function pintaBadge(){document.querySelectorAll('#bchat .nb,.lchat .nb').forEach(b=>{b.textContent=CH.nl>9?'9+':CH.nl;b.classList.toggle('on',CH.nl>0)})}
 function lineaChat(m){if(m.sis)return `<div class="cs">${esc(m.tx)}</div>`;return `<div class="cm${m.yo?' yo':''}"><b>${m.b?m.b+' ':''}${esc(m.yo?'Vos':m.n)}</b>${esc(m.tx)}</div>`}
 function pintaChat(){const l=$('chl');if(!l)return;l.innerHTML=CH.ms.length?CH.ms.map(lineaChat).join(''):'<div class="cs">Todavía no hay mensajes. Mandá una frase rápida o escribí.</div>';l.scrollTop=l.scrollHeight}
@@ -1367,11 +1386,49 @@ pintaVoz();pintaChat();
 if(window.visualViewport){const vv=visualViewport,f=()=>{const d=Math.max(0,innerHeight-vv.height-vv.offsetTop);$('chat').style.setProperty('--kb',d+'px')};vv.addEventListener('resize',f);vv.addEventListener('scroll',f)}
 // ---------- entrada ----------
 const cvs=$('c3');
-cvs.addEventListener('pointerdown',e=>{if(estado!=='aim'||!esMiTurno())return;cvs.setPointerCapture(e.pointerId);drag={x0:e.clientX,y0:e.clientY,x:e.clientX,y:e.clientY,t0:aimT};ac()});
-cvs.addEventListener('pointermove',e=>{if(drag){drag.x=e.clientX;drag.y=e.clientY}});
+// Dos formas de patear (Opciones): 'barra' (como rocco-footgolf: mantener PATEAR carga la fuerza, soltar la fija,
+// la barra baja y el segundo toque es el impacto) o 'arrastre' (la de siempre: arrastrar hacia abajo y soltar).
+let ctrlK=ls.g('ctrl3d','barra')==='arrastre'?'arrastre':'barra',giro=null;
+const BARRA={sube:.85,baja:1.7,ventana:.22,pasa:.3,abre:7,pierde:.18};// mismos números que rocco-footgolf
+const SW={f:'listo',m:0,p:0,ver:false};document.body.classList.toggle('ctlbarra',ctrlK==='barra');
+cvs.addEventListener('pointerdown',e=>{if(estado!=='aim'||!esMiTurno())return;cvs.setPointerCapture(e.pointerId);ac();
+  if(ctrlK==='barra'){giro={x0:e.clientX,t0:aimT,id:e.pointerId};return}
+  drag={x0:e.clientX,y0:e.clientY,x:e.clientX,y:e.clientY,t0:aimT}});
+cvs.addEventListener('pointermove',e=>{if(drag){drag.x=e.clientX;drag.y=e.clientY}if(giro&&estado==='aim'&&esMiTurno()&&e.pointerId===giro.id)aimT=giro.t0-(e.clientX-giro.x0)*.0032});
 const pot0=()=>{if(!drag)return 0;return Math.max(0,Math.min(1,(drag.y-drag.y0)/(innerHeight*.34)))};
-cvs.addEventListener('pointerup',()=>{if(!drag)return;const p=pot0();drag=null;if(p>=.04)patear(p)});
-cvs.addEventListener('pointercancel',()=>{drag=null});
+cvs.addEventListener('pointerup',()=>{giro=null;if(!drag)return;const p=pot0();drag=null;if(p>=.04)patear(p)});
+cvs.addEventListener('pointercancel',()=>{drag=null;giro=null});
+// la barra llena vale 1,5 veces la distancia al hoyo (entre 8 m y el máximo del jugador): la raya del hoyo queda siempre a 2/3
+const escBarra=()=>Math.min(ST.dmax,Math.max(8,dist()*1.5))/ST.dmax;
+const ctrlJ=()=>.85+.3*ST.t,ventJ=()=>BARRA.ventana*ctrlJ();
+// o: de dónde vino (pointerId del dedo, o 'tecla'): la carga sólo la suelta el mismo dedo o la misma tecla
+function swingApreta(o){if(ctrlK!=='barra'||estado!=='aim'||!esMiTurno())return;ac();
+  if(SW.f==='listo'){SW.f='carga';SW.m=0;SW.p=0;SW.de=o}else if(SW.f==='carga')return;else if(SW.f==='baja')swingImpacto();pintaBarra()}
+function swingCancela(){if(SW.f==='listo')return;SW.f='listo';SW.m=0;SW.de=null;pintaBarra()}
+function swingSuelta(o){if(SW.f!=='carga'||o!==SW.de)return;if(SW.m<.03){SW.f='listo';SW.m=0;pintaBarra();return}SW.p=SW.m;SW.f='baja';pintaBarra()}
+function swingImpacto(){const tim=Math.max(-1,Math.min(1,SW.m/ventJ())),p=SW.p*escBarra();SW.f='listo';SW.m=0;pintaBarra();
+  const nota=Math.abs(tim)<.35?'¡Justo!':tim>0?'Temprano':'Tarde';aviso(nota,900,'abajo');patear(p,tim)}
+const verBarra=()=>ctrlK==='barra'&&jugando&&estado==='aim'&&esMiTurno();
+function actSwing(dt){if(SW.f==='listo'){if(verBarra()!==!!SW.ver)pintaBarra();return}if(estado!=='aim'||!esMiTurno()){SW.f='listo';SW.m=0;pintaBarra();return}
+  if(SW.f==='carga')SW.m=Math.min(1,SW.m+BARRA.sube*dt);else{SW.m-=BARRA.baja*dt;if(SW.m<=-BARRA.pasa){SW.m=-BARRA.pasa;swingImpacto();return}}pintaBarra()}
+// la barra va de -0,30 (abajo) a 1 (arriba); el cero es el impacto
+const yBarra=v=>(v+BARRA.pasa)/(1+BARRA.pasa)*100;
+function pintaBarra(){const b=$('swing');if(!b)return;const ver=verBarra();SW.ver=ver;b.classList.toggle('on',ver);if(!ver)return;
+  const z=$('swz'),w=ventJ();z.style.bottom=yBarra(-w)+'%';z.style.height=(yBarra(w)-yBarra(-w))+'%';
+  const hy=$('swh');hy.style.display=DIF().trayec?'block':'none';hy.style.bottom=yBarra(dist()/(escBarra()*ST.dmax))+'%';
+  $('swn').style.bottom=yBarra(SW.f==='listo'?0:SW.m)+'%';$('swn').style.opacity=SW.f==='listo'?0:1;
+  $('swl').style.height=(SW.f==='carga'?yBarra(SW.m)-yBarra(0):0)+'%';$('swl').style.bottom=yBarra(0)+'%';
+  $('swf').style.display=SW.f==='baja'?'block':'none';$('swf').style.bottom=yBarra(SW.p)+'%';
+  const m=Math.round((SW.f==='carga'?SW.m:SW.p)*escBarra()*ST.dmax);$('swm').textContent=SW.f==='listo'?Math.round(dist())+' m al hoyo':m+' m';
+  $('bpat').textContent=SW.f==='baja'?'¡AHORA!':'PATEAR';$('bpat').classList.toggle('baja',SW.f==='baja')}
+{const bp=$('bpat');bp.addEventListener('pointerdown',e=>{e.preventDefault();try{bp.setPointerCapture(e.pointerId)}catch(_){}swingApreta(e.pointerId)});
+  bp.addEventListener('pointerup',e=>swingSuelta(e.pointerId));bp.addEventListener('pointercancel',e=>{if(SW.f==='carga'&&e.pointerId===SW.de)swingCancela()});bp.addEventListener('contextmenu',e=>e.preventDefault())}
+addEventListener('keydown',e=>{if(e.code!=='Space'||e.repeat||ctrlK!=='barra'||!jugando)return;const a=document.activeElement;if(a&&(a.tagName==='INPUT'||a.tagName==='TEXTAREA'))return;e.preventDefault();swingApreta('tecla')});
+addEventListener('keyup',e=>{if(e.code==='Space'&&ctrlK==='barra')swingSuelta('tecla')});
+// para la pose, la cámara y la vista previa: ¿está preparando el tiro? ¿con cuánta fuerza?
+const apunta=()=>ctrlK==='barra'?(SW.f!=='listo'||!!giro):!!drag;
+const potVis=()=>ctrlK==='barra'?(SW.f==='carga'?SW.m:SW.f==='baja'?SW.p:0):pot0();
+const potPrev=()=>ctrlK==='barra'?(SW.f==='carga'?SW.m:SW.f==='baja'?SW.p:Math.min(1,1/1.5))*escBarra():pot0();
 // ---------- cámara y jugador ----------
 const camPos=new V3(),camLook=new V3();let camInit=false;
 const fwd=t=>new V3(Math.cos(t),0,-Math.sin(t));
@@ -1511,7 +1568,7 @@ function creaProps(P){const el=P.aR.el;
   P.props={cig,cerveza:bot(0x7a3d06,1,0xf2b705),agua:bot(0x9fd8ff,.55,0x3b8fd0)}}
 function aplicaVicio(dt){
   if(!vicios||!jugando||!h){bebU=-1;return}const Pj=PJ,id=jug&&jug.id;if(!Pj.props)creaProps(Pj);
-  const libre=estado==='aim'&&!drag&&!kick&&!reac&&(!V||!V.real||V.cur===V.yo||V.yo<0);
+  const libre=estado==='aim'&&!apunta()&&!kick&&!reac&&(!V||!V.real||V.cur===V.yo||V.yo<0);
   if(bebU<0){if(!libre)return;bebT-=dt;if(bebT>0)return;
     const op=[];if(FUMA[id])op.push('pucho');if(TOMA[id])op.push('cerveza');if(!op.length&&Math.random()<.6)op.push('agua');
     if(!op.length){bebT=20+Math.random()*20;return}bebK=op[(Math.random()*op.length)|0];bebU=0;return}
@@ -1533,7 +1590,7 @@ function posePlayer(t,dt){
   let P=plP.clone(),yaw=Math.atan2(-f.x,-f.z);
   const I={a:.08,b:.12},W={a:-.7,b:1.5},C={a:.62,b:.1},F={a:1.25,b:.45};
   let a1=I.a,bn=I.b,a2=-.05,b2=.04,lean=0,twist=0,bob=Math.sin(t/380)*.012,cel=0,armR=[.05,-.05,.2],armL=[-.05,.05,.2],hy=0;
-  const pw=kick?.35+.65*kick.pot:.35+.65*pot0();
+  const pw=kick?.35+.65*kick.pot:.35+.65*potVis();
   if(kick){const k=kick.t,q=cl(k/T_RUN),e=ease(q);
     P.copy(start).lerp(strike,k<T_RUN?e:1);P.y=heightAt(P.x,-P.z);
     const mv=strike.clone().sub(start),ym=Math.atan2(-mv.x,-mv.z);let dy=yaw-ym;dy=Math.atan2(Math.sin(dy),Math.cos(dy));yaw=ym+dy*ease(cl((k-.15)/(T_RUN-.1)));
@@ -1546,7 +1603,7 @@ function posePlayer(t,dt){
     else if(k<T_FOLLOW){const u=ease(cl((k-T_HIT)/(T_FOLLOW-T_HIT)));a1=lerp(C.a,F.a,u);bn=lerp(C.b,F.b,u);lean=lerp(.12,-.1,u);twist=lerp(-.25,-.5,u);armL=[-.2,-.9,.1];armR=[.2,.6,.2];a2=-.1;b2=.25;bob=u*.02}
     else{const u=ease(cl((k-T_FOLLOW)/(T_END-T_FOLLOW)));a1=lerp(F.a,I.a,u);bn=lerp(F.b,I.b,u);lean=lerp(-.1,0,u);twist=lerp(-.5,0,u);armL=[lerp(-.2,-.05,u),lerp(-.9,.05,u),lerp(.1,.2,u)];armR=[lerp(.2,.05,u),lerp(.6,-.05,u),lerp(.2,.2,u)];a2=lerp(-.1,-.05,u);b2=lerp(.25,.04,u)}
     hy=-.45*(k>T_HIT?Math.min(1,(k-T_HIT)*3):0)*(k<T_FOLLOW+.4?1:Math.max(0,1-(k-T_FOLLOW-.4)*2))}
-  else if(drag&&estado==='aim'){a1=lerp(I.a,W.a*.6,pw);bn=lerp(I.b,W.b*.5,pw);lean=-.08*pot0();bob=0;armL=[-.25,-.5*pot0(),.2]}
+  else if(apunta()&&estado==='aim'){a1=lerp(I.a,W.a*.6,pw);bn=lerp(I.b,W.b*.5,pw);lean=-.08*potVis();bob=0;armL=[-.25,-.5*potVis(),.2]}
   if(celeb){cel=1;const ang=celebT*.4+Math.PI*.2,hp=wp(h.hoyo[0],h.hoyo[1],0);P=hp.add(new V3(Math.cos(ang)*1.6,0,Math.sin(ang)*1.6));P.y=heightAt(P.x,-P.z);yaw=Math.atan2(cam.position.x-P.x,cam.position.z-P.z)+Math.PI;bob=Math.abs(Math.sin(celebT*7))*.18;a1=I.a;bn=I.b;lean=0;twist=0;hy=0}
   if(!kick&&!celeb)P.y=heightAt(P.x,-P.z);
   PJ.G.position.copy(P);PJ.G.rotation.y=yaw;
@@ -1569,7 +1626,7 @@ function camaras(dt){
     // en pantalla vertical el ángulo horizontal es chico: la cámara se centra más entre jugador y pelota
     const lado=lat>0?-1:1,ancho=cam.aspect>1,dback=Math.max(corto?3.2:4.2,atras+(corto?2.6:3.3)),hh=corto?1.45:1.85+Math.min(1.2,dd/80);
     tp=b.clone().addScaledVector(f,-dback).addScaledVector(rr,lat*.4+lado*(corto?.45:.55)*(ancho?1.8:1));tp.y+=hh;
-    tl=b.clone().addScaledVector(f,corto?3.5:9);tl.y+=corto?-.1:.55;k=drag?9:3.5}
+    tl=b.clone().addScaledVector(f,corto?3.5:9);tl.y+=corto?-.1:.55;k=apunta()?9:3.5}
   else if(estado==='kick'){const f=fwd(kick.aim),rr=new V3(-f.z,0,f.x),b0=kick.b0,jp=jugPos();
     // de costado y cerca, del lado contrario al jugador (fijado al arrancar la patada para que no salte)
     if(kick.camLado==null)kick.camLado=jp.clone().sub(b0).dot(rr)>0?-1:1;
@@ -1594,9 +1651,9 @@ function camaras(dt){
 }
 function actPreview(){
   const off=()=>{prev.visible=false;ringFin.visible=ringCae.visible=ringErr.visible=false;$('lect').style.display='none';$('ayuda').style.visibility=''};
-  if(!(drag&&estado==='aim'))return off();
-  const p=pot0();if(p<.04)return off();
-  aimT=drag.t0-(drag.x-drag.x0)*.0032;
+  if(!(apunta()&&estado==='aim'))return off();
+  const p=potPrev();if(p<.04)return off();
+  if(drag)aimT=drag.t0-(drag.x-drag.x0)*.0032;
   const t=tiro(p,aimT,false),pos=[];let cae=null,aire=true,r;
   if(DIF().trayec){r=simular(h,bolaP.x,bolaP.y,t.v,t.dir,t.loft,viento,6);for(let i=0;i<r.pts.length;i++){const q=r.pts[i];pos.push(q[0],heightAt(q[0],q[1])+q[2]+.12,-q[1]);if(aire&&q[2]<=.06&&i>1){cae=q;aire=false;if(difK!=='facil'&&t.D>=14)break}}}
   else{const L=t.D;r={x:bolaP.x+Math.cos(aimT)*L,y:bolaP.y+Math.sin(aimT)*L,fin:'quieta'};for(let i=0;i<=Math.max(2,L/2.2);i++){const u=i/Math.max(2,L/2.2),x=bolaP.x+Math.cos(aimT)*L*u,y=bolaP.y+Math.sin(aimT)*L*u;pos.push(x,heightAt(x,y)+.12,-y)}}
@@ -1634,7 +1691,7 @@ function loop(ts){
   actEstela(volando,volando?bp:null);
   if(window.__pose!=null){kick={t:window.__pose,pot:.85,aim:aimT,b0:kick?kick.b0:posBola().clone()};estado='kick';pend=null}
   if(V&&V.real&&V.cola.length&&estado==='aim')procesaCola();
-  actPreview();posePlayer(ts,dt);esperaReal(ts,dt);actBolaRival(ts);aplicaReac(dt);aplicaVicio(dt);actGio(dt);actManos();actPublico(ts);camaras(dt);
+  actSwing(dt);actPreview();posePlayer(ts,dt);esperaReal(ts,dt);actBolaRival(ts);aplicaReac(dt);aplicaVicio(dt);actGio(dt);actManos();actPublico(ts);camaras(dt);
   const pa=flagG.attributes.position;for(let i=0;i<pa.count;i++){const x=pa.getX(i);pa.setZ(i,Math.sin(ts/220+x*3.2)*.09*x+Math.sin(ts/45)*.25*flagHit*x)}flagHit=Math.max(0,flagHit-dt*1.4);pa.needsUpdate=true;flag.rotation.y=-Math.atan2(-viento[1],viento[0])+Math.PI;
   aguaTex.offset.x+=dt*.012;aguaTex.offset.y+=dt*.007;nubes.rotation.y+=dt*.004;
   sun.target.position.copy(bp);sun.position.copy(bp).add(SUNOFF);
