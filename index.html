@@ -83,7 +83,7 @@ button,input,select,textarea{font-family:inherit}
 #hud .t{color:rgba(255,255,255,.62)}
 #top2 button{background:rgba(14,22,34,.62);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 1px 6px rgba(0,0,0,.25);min-height:36px}
 #fps{display:none!important}body.verfps.jugando #fps{display:block!important}
-#btns{right:14px}#btns button{min-width:64px;min-height:56px}
+#btns{right:14px}body.zurdo #btns{right:auto;left:14px}/* Gio zurdo se para a la derecha de la pelota */#btns button{min-width:64px;min-height:56px}
 #ayuda{left:50%;right:auto;transform:translateX(-50%);width:max-content;max-width:92%;background:rgba(14,22,34,.55);border-radius:12px;padding:6px 12px;text-shadow:none;line-height:1.3}#ayuda:empty{display:none}
 #pantalla>*:not(header){max-width:736px;margin-left:auto;margin-right:auto}
 #pantalla>header{padding-left:max(14px,calc(50% - 356px));padding-right:max(14px,calc(50% - 356px))}
@@ -485,6 +485,9 @@ function aplicaCara(P){const jug=P.jug,mats=P.mats,imgCara=P.imgCara,imgFace=P.i
 // Sólo se descarga si alguien elige a Gio (~1,8 MB). Idle / Remate / Victory; el Remate se
 // sincroniza con el golpe del juego (contacto del clip = T_HIT) y se ancla para que el pie llegue a la pelota.
 const GIO_ID=53;let gioProm=null;
+// GIOVANNI ES ZURDO (como en rocco-footgolf). El mocap patea con la derecha, así que el modelo se espeja
+// en x (scale.x=-1): patea, espera y festeja con la izquierda. El anclaje del pie a la pelota se espeja igual.
+const GIO_ZURDO=true;
 // instante de contacto de cada clip (calibrado en rocco-footgolf, player.gd STYLES *_g)
 const GIO_TC={Remate:.719,Rasante:.7705,Globo:.7895,Pase:.45};
 // qué animación usa según el tiro: en el green toca de pase; tiro alto = globo; bajo fuerte = remate, bajo suave = rasante
@@ -525,7 +528,7 @@ function ponGio(P,on){P.esGio=on;
     const mx=new THREE.AnimationMixer(r),ac={};for(const k in B.clips)ac[k]=mx.clipAction(B.clips[k]);
     for(const k in B.K){ac[k].setLoop(THREE.LoopOnce,1);ac[k].clampWhenFinished=true;ac[k].timeScale=0}
     P.gio={w,mx,ac,cur:null,B};P.hips.visible=!P.esGio})}
-function actGio(dt){AVS.forEach((P,i)=>{const g=P.gio;if(!g)return;const on=P.esGio&&P.G.visible;g.w.visible=on;if(!on){g.cur=null;g.mx.stopAllAction();return}
+function actGio(dt){document.body.classList.toggle('zurdo',!!(GIO_ZURDO&&PJ&&PJ.esGio&&PJ.gio&&PJ.gio.w.visible));AVS.forEach((P,i)=>{const g=P.gio;if(!g)return;const on=P.esGio&&P.G.visible;g.w.visible=on;if(!on){g.cur=null;g.mx.stopAllAction();return}
   const rk=reac&&reac.k[i],yo=P===PJ;let m='Idle',tk=null;
   if(rk==='gana'||rk==='puno'||(yo&&celeb&&!rk))m='Victory';
   else if(rk)m='Idle';
@@ -536,9 +539,9 @@ function actGio(dt){AVS.forEach((P,i)=>{const g=P.gio;if(!g)return;const on=P.es
   if(m!==g.cur){const n=g.ac[m];n.reset().play();if(g.cur&&g.ac[g.cur]!==n)g.ac[g.cur].crossFadeTo(n,g.B.K[m]?.2:.3,false);g.cur=m}
   if(tk&&kick){const a=g.ac[tk];a.time=Math.max(0,Math.min(a.getClip().duration-.001,g.B.K[tk].tc+(kick.t-T_HIT)))}
   if(tk){const k=g.B.K[tk],b=kick?kick.b0:posBola(),f=fwd(kick?kick.aim:aimT);g.w.position.set(b.x,heightAt(b.x,-b.z),b.z);g.w.rotation.y=Math.atan2(-f.x,-f.z);
-    g.w.position.add(k.woff.clone().applyAxisAngle(new V3(0,1,0),g.w.rotation.y));g.w.children[0].rotation.y=k.alpha}
+    const wo=k.woff.clone();if(GIO_ZURDO)wo.x=-wo.x;g.w.position.add(wo.applyAxisAngle(new V3(0,1,0),g.w.rotation.y));g.w.children[0].rotation.y=k.alpha}
   else{g.w.position.copy(P.G.position);g.w.rotation.y=P.G.rotation.y;g.w.children[0].rotation.y=Math.PI}
-  g.w.scale.copy(P.G.scale);g.mx.update(dt)})}
+  g.w.scale.copy(P.G.scale);if(GIO_ZURDO)g.w.scale.x*=-1;g.mx.update(dt)})}
 // ---------- partículas, estela, lluvia ----------
 const NP=700,ppos=new Float32Array(NP*3),pcol=new Float32Array(NP*3),pvel=new Float32Array(NP*3),plife=new Float32Array(NP);
 const pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.BufferAttribute(ppos,3));pg.setAttribute('color',new THREE.BufferAttribute(pcol,3));
