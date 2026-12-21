@@ -91,15 +91,49 @@ button,input,select,textarea{font-family:inherit}
 .big .ic svg{width:26px;height:26px}
 .big{transition:transform .12s,box-shadow .12s}.big:active{transform:scale(.985)}
 @media(hover:hover){.big:hover{box-shadow:0 3px 14px rgba(0,0,0,.15)}}
+#top2,body.vs #top2{left:auto;right:8px;top:calc(82px + env(safe-area-inset-top));flex-direction:column;gap:6px}
+#top2 button{width:40px;height:40px;padding:0;font-size:17px;display:grid;place-items:center;line-height:1}
+@media(orientation:landscape){#top2,body.vs #top2{flex-direction:row}}
+#fps,body.vs #fps{top:auto;bottom:calc(8px + env(safe-area-inset-bottom));right:auto;left:8px}
+#riv{max-width:calc(100vw - 72px);font-size:12px}#riv b{font-size:13px}
 #odif{display:inline-block;width:auto;padding:6px 14px!important;font-size:14px;border-width:1.5px}
 #m5{border-width:1.5px;font-size:15px}
+/* tarjeta de juego (scorecard) */
+#tarj{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(8,14,22,.6);z-index:26;padding:12px}
+#tarj.on{display:flex}
+#tarj .m{position:relative;width:100%;max-width:760px;max-height:92vh;overflow:auto;background:#fbf8ef;border-radius:6px;box-shadow:0 10px 40px rgba(0,0,0,.45);color:#1d2a22;font-variant-numeric:tabular-nums}
+#tarj .cab{background:#1f5c3a;color:#fff;padding:10px 44px 9px 14px;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;border-bottom:3px solid #d7263d}
+#tarj .cab b{font-size:17px;letter-spacing:.3px}#tarj .cab span{font-size:12.5px;opacity:.85}
+#tarj .x{position:absolute;right:6px;top:6px;width:34px;height:34px;border:0;border-radius:8px;background:rgba(255,255,255,.16);color:#fff;font-size:18px;line-height:1}
+#tarj .sc{overflow-x:auto;padding:10px 10px 4px}
+#tarj table{border-collapse:collapse;width:100%;min-width:max-content;font-size:14px}
+#tarj th,#tarj td{border:1px solid #cfc8b3;padding:0;height:34px;min-width:32px;text-align:center}
+#tarj th{background:#ece6d3;font-size:12px;font-weight:700;color:#4a5248}
+#tarj tr.par td{background:#f3eedf;color:#5b6358;font-size:12.5px;height:26px}
+#tarj td.nom{text-align:left;padding:0 8px;white-space:nowrap;font-weight:700;font-size:13.5px;position:sticky;left:0;background:#fbf8ef;z-index:1;border-right:2px solid #b9b19a}
+#tarj tr.par td.nom,#tarj th.nom{position:sticky;left:0;z-index:1;background:#ece6d3}#tarj tr.par td.nom{background:#f3eedf}
+#tarj td.tot,#tarj th.tot{background:#efe9d7;font-weight:800;min-width:42px}#tarj td.dd{min-width:38px;font-weight:700;font-size:12.5px}
+#tarj td.dd.bajo{color:#1f7a45}#tarj td.dd.alto{color:#b3261e}
+#tarj .gira{display:none;padding:2px 12px 0;font-size:11.5px;color:#6d705f}@media(orientation:portrait){#tarj .gira{display:block}}
+#tarj .act{background:#fff6cf!important}#tarj tr.yo td.nom{color:#b3261e}
+#tarj .g{display:inline-flex;align-items:center;justify-content:center;width:25px;height:25px;font-weight:700;line-height:1}
+#tarj .g.c1{border:1.5px solid #1f7a45;border-radius:50%;color:#1f7a45}
+#tarj .g.c2{border:1.5px solid #1f7a45;border-radius:50%;color:#1f7a45;box-shadow:0 0 0 2px #fbf8ef,0 0 0 3.5px #1f7a45}
+#tarj .g.as{background:#f2b705;border-radius:50%;color:#3a2600}
+#tarj .g.s1{border:1.5px solid #6b6b6b}
+#tarj .g.s2{border:1.5px solid #6b6b6b;box-shadow:0 0 0 2px #fbf8ef,0 0 0 3.5px #6b6b6b}
+#tarj .g.vivo{color:#9a9a8a;font-weight:600;font-style:italic}
+#tarj .ley{display:flex;flex-wrap:wrap;gap:4px 14px;padding:4px 12px 12px;font-size:11.5px;color:#5b6358;align-items:center}
+#tarj .ley .g{width:19px;height:19px;font-size:10px;margin-right:4px}
+#tarj .fir{display:flex;gap:24px;padding:4px 14px 16px}#tarj .fir div{flex:1;border-top:1px solid #8d8672;padding-top:3px;font-size:11px;color:#6d705f;margin-top:18px}
+#tarj .gan{font-size:11px;font-weight:700;color:#8a6d00}
 </style></head><body>
 <canvas id="c3"></canvas>
 <div id="hud"></div>
-<div id="top2"><button id="bsal">✕ Salir</button><button id="bopc">⚙ Opciones</button><button id="bsnd">🔊</button></div>
+<div id="top2"><button id="bsal" title="Salir" aria-label="Salir">✕</button><button id="bopc" title="Opciones" aria-label="Opciones">⚙</button><button id="btar" title="Tarjeta de juego" aria-label="Tarjeta de juego"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M2.5 10h19M2.5 14.5h19M8 5v14M13 5v14"/></svg></button><button id="bsnd" title="Sonido" aria-label="Sonido">🔊</button></div>
 <div id="fps"></div><script>if(/[?&]fps=1/.test(location.search))document.body.classList.add('verfps')</script><div id="btns"><button id="balto"><b>⤵</b>Tiro bajo</button><button id="bver"><b>🎥</b>Ver hoyo</button></div>
 <div id="riv"></div><div id="espera"></div><div id="aviso"></div><div id="lect"></div><div id="ayuda"></div>
-<div id="opc"><div class="m"></div></div><div id="pantalla"></div><div id="carga">Cargando…</div>
+<div id="opc"><div class="m"></div></div><div id="tarj"><div class="m"></div></div><div id="pantalla"></div><div id="carga">Cargando…</div>
 <script src="datos.js"></script><script src="fisica.js"></script><script src="navarro.js"></script><script src="bot.js"></script><script src="net.js"></script>
 <script type="module">
 import * as THREE from './lib/three.module.js';
@@ -559,6 +593,38 @@ function abreOpciones(){const o=$('opc'),m=o.querySelector('.m');
     m.querySelectorAll('.cur').forEach(b=>b.onclick=()=>{setCurso(b.dataset.k,true);pinta();if(!jugando&&$('m5'))pantallaInicio()});m.querySelectorAll('.bol').forEach(b=>b.onclick=()=>{bolaK=+b.dataset.k;ls.s('pelota',bolaK);aplicaBola();pinta()});$('ohin').onclick=()=>{ls.s('hinchada',!ls.g('hinchada',true));pinta()};$('ovic').onclick=()=>{vicios=!vicios;ls.s('vicios',vicios);pinta()};m.querySelectorAll('.bot').forEach(b=>b.onclick=()=>{botaK=+b.dataset.b;ls.s('bota',botaK);AVS.forEach(a=>a.jug&&aplicaBota(a));pinta()});$('osnd').onclick=()=>{$('bsnd').onclick();pinta()};$('ocer').onclick=()=>{o.classList.remove('on');if(!jugando&&$('m5'))pantallaInicio()}};
   pinta();o.classList.add('on')}
 $('bopc').onclick=abreOpciones;
+// ---------- tarjeta de juego: cada hoyo jugado, todos los jugadores de la partida ----------
+function largoH(c){let L=0,p=c.linea[0];for(const q of c.linea.slice(1).concat([c.hoyo])){L+=Math.hypot(q[0]-p[0],q[1]-p[1]);p=q}return Math.round(L)}// largo jugable: por la calle hasta el hoyo
+function tarjVivo(){if($('tarj').classList.contains('on'))pintaTarjeta()}
+function golpesDe(k,i){// [golpes, terminado]
+  if(!V)return i<tarjeta.length&&tarjeta[i]!=null?[tarjeta[i],true]:i===hoyoI?[golpes,false]:[null,false];
+  if(V.real){const sk=V.S[k];if(sk.tj[i]!=null)return [sk.tj[i],true];return i===hoyoI?[k===V.cur?golpes:sk.g,false]:[null,false]}
+  if(k===V.yo)return tarjeta[i]!=null?[tarjeta[i],true]:i===hoyoI?[golpes,false]:[null,false];
+  const r=V.rv[k]&&V.rv[k][i];if(!r)return [null,false];return [r.g,!!r.hecho]}
+function pintaTarjeta(){
+  const m=$('tarj').querySelector('.m'),nh=V?NHJ:NH,ks=V?V.p.map((_,k)=>k):[0],jk=k=>V?jugVs(k):jug,ms=V?marcador():null;
+  const marca=(g,par)=>{if(g==null)return '';if(g===1)return 'as';const d=g-par;return d<=-2?'c2':d===-1?'c1':d===1?'s1':d>=2?'s2':''};
+  const cols=[];for(let i=0;i<nh;i++)cols.push(CANCHAS[i]);
+  const parT=cols.reduce((a,c)=>a+c.par,0);
+  const fila=k=>{const J_=jk(k);let tot=0,parJ=0,celdas='';
+    cols.forEach((c,i)=>{const [g,ok]=golpesDe(k,i),act=i===hoyoI&&jugando?' act':'';
+      if(ok){tot+=g;parJ+=c.par}
+      celdas+=`<td class="${act.trim()}">${g==null||(!ok&&!g)?'':`<span class="g ${ok?marca(g,c.par):'vivo'}" title="${ok?esc(nombreRes(g,c.par)[0].replace(/^\W+/,'')):'en juego'}">${g}</span>`}</td>`});
+    const d=tot-parJ,dt=parJ?(d===0?'E':(d>0?'+':'')+d):'',yo=V?k===V.yo:true;
+    return `<tr class="${yo?'yo':''}"><td class="nom">${J_.bandera} ${esc(nom1(J_))}${ms?` <span class="gan" title="hoyos ganados">${ms[k]}🏆</span>`:''}</td>${celdas}<td class="tot">${parJ?tot:''}</td><td class="dd ${d<0?'bajo':d>0?'alto':''}">${dt}</td></tr>`};
+  const fecha=new Date().toLocaleDateString('es-AR',{day:'numeric',month:'short',year:'numeric'});
+  const modo=!V?'Juego solo':V.tor?'Torneo':V.modo==='bot'?'Versus contra la máquina':V.red?'Versus online':'Versus en el mismo celular';
+  m.innerHTML=`<div class="cab"><b>Tarjeta de juego</b><span>FootGolf 3D · Mundialito Elite</span><span>${esc(NAVARRO.CURSOS[cursoK].n)} · ${esc(modo)} · ${fecha}</span></div><button class="x" aria-label="Cerrar">✕</button>
+  <div class="gira">↻ Girá el celular para verla entera</div><div class="sc"><table><tr><th class="nom">Hoyo</th>${cols.map((c,i)=>`<th class="${i===hoyoI&&jugando?'act':''}">${c.num||i+1}</th>`).join('')}<th class="tot">Total</th><th>+/−</th></tr>
+  <tr class="par"><td class="nom">Metros</td>${cols.map((c,i)=>`<td class="${i===hoyoI&&jugando?'act':''}">${largoH(c)}</td>`).join('')}<td class="tot">${cols.reduce((a,c)=>a+largoH(c),0)}</td><td></td></tr>
+  <tr class="par"><td class="nom">Par</td>${cols.map((c,i)=>`<td class="${i===hoyoI&&jugando?'act':''}">${c.par}</td>`).join('')}<td class="tot">${parT}</td><td></td></tr>
+  ${ks.map(fila).join('')}</table></div>
+  <div class="ley"><span><span class="g as">1</span>Hoyo en uno</span><span><span class="g c2">2</span>Eagle o mejor</span><span><span class="g c1">3</span>Birdie</span><span><span class="g s1">5</span>Bogey</span><span><span class="g s2">6</span>Doble bogey o peor</span><span><span class="g vivo">2</span>En juego</span></div>
+  <div class="fir"><div>Firma del jugador</div><div>Firma del marcador</div></div>`;
+  m.querySelector('.x').onclick=cierraTarjeta}
+function abreTarjeta(){ac();pintaTarjeta();$('tarj').classList.add('on')}
+function cierraTarjeta(){$('tarj').classList.remove('on')}
+$('btar').onclick=abreTarjeta;$('tarj').onclick=e=>{if(e.target.id==='tarj')cierraTarjeta()};
 $('bsal').onclick=()=>{if(confirm('¿Salir de la partida?'))salirPartida()};
 function acum(){let g=0,p=0;tarjeta.forEach((x,i)=>{g+=x;p+=CANCHAS[i].par});const d=g-p;return tarjeta.length?(d>0?'+'+d:d===0?'E':''+d):'—'}
 // ---------- estado del hoyo ----------
@@ -652,19 +718,19 @@ function colorRival(pais,b){b=b||bolaRival;const K=CAMISETAS[pais||V.rival.jug.p
 function actBolaRival(ts){
   bolasRivales.forEach(b=>b.visible=false);if(!V||!jugando||!h)return;
   V.p.forEach((id,k)=>{if(k===(V.real?V.cur:V.yo)||V.fuera.has(k))return;const r=V.real?V.S[k]:rvDe(k,hoyoI);if(r.hecho)return;const b=crearBolaRival(k);colorRival(jugVs(k).pais,b);
-    const x=r.x!=null?r.x:h.linea[0][0]+.9,y=r.y!=null?r.y:h.linea[0][1]+.9;b.position.copy(wp(x,y,RB*1.15));b.visible=true;b.userData.b.visible=!V.real||Math.hypot(x-bolaP.x,y-bolaP.y)>.5;b.userData.t.position.y=3.55+Math.sin(ts/260)*.12})}
+    const x=r.x!=null?r.x:h.linea[0][0]+.9,y=r.y!=null?r.y:h.linea[0][1]+.9;b.position.copy(wp(x,y,RB*1.15));b.visible=true;b.userData.b.visible=!V.real||Math.hypot(x-bolaP.x,y-bolaP.y)>.5;b.userData.t.position.y=3.55+Math.sin(ts/260)*.12;const lejos=cam.position.distanceTo(b.position)>10;b.userData.m.visible=b.userData.t.visible=lejos})}
 function marcador(){const m=Array(V.n).fill(0);V.res.forEach(r=>{const k=ganadorHoyo(r);if(k>=0)m[k]++});return m}
 function altoPanel(){const y=V.n>2?Math.max(152,82+$('riv').offsetHeight+10):152;document.body.style.setProperty('--vs-top',y+'px');document.body.style.setProperty('--vs-aviso',(V.n>2?y+38:158)+'px')}
-function panelRival(){
+function panelRival(){tarjVivo();
   const e=$('riv'),w=$('espera');if(!V||!jugando){e.style.display='none';w.style.display='none';return}
   const ms=marcador();e.style.display='block';
   if(V.n===2){const A=jugVs(0),B=jugVs(1),R=jugVs(rivalK()),r=V.real?null:rvDe(rivalK(),hoyoI),gk=k=>k===V.cur?golpes:V.S[k].g;
-    if(V.real){e.innerHTML=`⚔ <b>${esc(nom1(A))}</b> <span class="m">${ms[0]} – ${ms[1]}</span> <b>${esc(nom1(B))}</b><br>Golpes: ${esc(nom1(A))} ${gk(0)} · ${esc(nom1(B))} ${gk(1)}<br>🎯 Turno de <b>${esc(nom1(jug))}</b>${V.sinSenal?' · ⚠ sin señal':''}`;w.style.display='none'}
+    if(V.real){e.innerHTML=`⚔ <b>${esc(nom1(A))}</b> <span class="m">${ms[0]} – ${ms[1]}</span> <b>${esc(nom1(B))}</b> · golpes ${gk(0)} y ${gk(1)}<br>🎯 Turno de <b>${esc(nom1(jug))}</b>${V.sinSenal?' · ⚠ sin señal':''}`;w.style.display='none'}
     else{e.innerHTML=`${R.bandera} <b>${esc(nom1(R))}</b> · Hoyos <span class="m">${ms[V.yo]} – ${ms[rivalK()]}</span><br>${V.fuera.has(rivalK())?'Salió de la partida':r.hecho?`✔ Terminó con ${r.g} golpe${r.g>1?'s':''}`:r.g?`Va por el golpe ${r.g+1} · a ${Math.round(r.d??0)} m`:'En el tee'}${V.sinSenal?' · ⚠ sin señal':''}`;
       if(V.miHecho&&V.celebOk&&!r.hecho&&V.resuelto!==hoyoI){w.style.display='block';w.innerHTML=`⏳ Esperando a ${esc(nom1(R))}…<div style="font-size:12px;font-weight:500">${r.g?`va por el golpe ${r.g+1}, a ${Math.round(r.d??0)} m`:'todavía en el tee'}</div>`}else w.style.display='none'}altoPanel();return}
-  if(V.real){const gk=k=>k===V.cur?golpes:V.S[k].g;e.innerHTML=V.p.map((_,k)=>`${jugVs(k).bandera} <b>${esc(nom1(jugVs(k)))}</b> · <span class="m">${ms[k]} hoyos</span> · ${gk(k)} golpes${V.fuera.has(k)?' · salió':V.S[k].hecho?' ✔':''}`).join('<br>')+`<br>🎯 Turno de <b>${esc(nom1(jug))}</b>${V.sinSenal?' · ⚠ sin señal':''}`;w.style.display='none';altoPanel();return}
+  if(V.real){const gk=k=>k===V.cur?golpes:V.S[k].g;e.innerHTML=V.p.map((_,k)=>`${jugVs(k).bandera} <b>${esc(nom1(jugVs(k)))}</b> <span class="m">🏆${ms[k]}</span> · ${gk(k)} g${V.fuera.has(k)?' · salió':V.S[k].hecho?' ✔':''}`).join('<br>')+`<br>🎯 Turno de <b>${esc(nom1(jug))}</b>${V.sinSenal?' · ⚠ sin señal':''}`;w.style.display='none';altoPanel();return}
   const faltan=rivales().filter(k=>!rvDe(k,hoyoI).hecho);
-  e.innerHTML=rivales().map(k=>{const R=jugVs(k),r=rvDe(k,hoyoI);return `${R.bandera} <b>${esc(nom1(R))}</b> · Hoyos <span class="m">${ms[V.yo]} – ${ms[k]}</span><br>${V.fuera.has(k)?'Salió de la partida':r.hecho?`✔ Terminó con ${r.g} golpe${r.g>1?'s':''}`:r.g?`Va por el golpe ${r.g+1} · a ${Math.round(r.d??0)} m`:'En el tee'}`}).join('<br>')+(V.sinSenal?' · ⚠ sin señal':'');
+  e.innerHTML=`Hoyos ganados: vos <span class="m">🏆${ms[V.yo]}</span><br>`+rivales().map(k=>{const R=jugVs(k),r=rvDe(k,hoyoI);return `${R.bandera} <b>${esc(nom1(R))}</b> <span class="m">🏆${ms[k]}</span> · ${V.fuera.has(k)?'salió':r.hecho?`✔ ${r.g} golpe${r.g>1?'s':''}`:r.g?`golpe ${r.g+1}, a ${Math.round(r.d??0)} m`:'en el tee'}`}).join('<br>')+(V.sinSenal?' · ⚠ sin señal':'');
   if(V.miHecho&&V.celebOk&&faltan.length&&V.resuelto!==hoyoI){w.style.display='block';w.innerHTML=`⏳ Esperando a ${faltan.map(k=>esc(nom1(jugVs(k)))).join(', ')}…`}else w.style.display='none';altoPanel()}
 function progVs(hecho){if(!V||V.modo!=='online'||!V.red)return;V.red.enviar({t:'prog',h:hoyoI,k:V.yo,g:golpes,x:bolaP.x,y:bolaP.y,d:dist(),hecho:!!hecho})}
 function rvPon(i,o,k){if(!V)return;k=k===undefined?rivalK():k;if(!Number.isInteger(k)||!Number.isInteger(i)||k<0||k>=V.n||k===V.yo||V.fuera.has(k)||i<0||i>=NHJ)return;const r=rvDe(k,i);if(r.hecho)return;Object.assign(r,o);if(o.hecho)V.S[k].tj[i]=o.g;panelRival();if(o.hecho)vsChequea(i)}
@@ -755,7 +821,7 @@ function salirPartida(){
 // íconos de los menús: trazo propio, mismo grosor en todos
 function ico(k){const d={solo:'<circle cx="8" cy="17" r="4"/><path d="M15 21V3l6 3.5-6 3.5"/>',maq:'<rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 8V5"/><circle cx="12" cy="3.6" r="1.2"/><path d="M9 13v1M15 13v1M9.5 17h5"/>',dos:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.6"/><path d="M16.5 14.2c2.6-.2 4.5 1.9 4.5 4.8"/>',web:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.8 3.8 5.8 3.8 9s-1.2 6.2-3.8 9c-2.6-2.8-3.8-5.8-3.8-9S9.4 5.8 12 3z"/>',tor:'<path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4a3 3 0 0 0 3.5 4M17 6h3a3 3 0 0 1-3.5 4M12 14v3M8 21h8M10 17h4l.5 4h-5z"/>',mas:'<path d="M12 5v14M5 12h14"/>',env:'<path d="M21 3 10 14M21 3l-7 18-4-7-7-4z"/>',llave:'<circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M17 6l3 3M15 8l2 2"/>',flag:'<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',rayo:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>'}[k];return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`}
 // ---------- pantallas de inicio ----------
-function pantallaInicio(){
+function pantallaInicio(){$('tarj').classList.remove('on');
   setCurso(ls.g('curso','clasica'));
   jugando=false;document.body.classList.remove('jugando','vs');sonidoLluvia(false);
   const P=$('pantalla');P.classList.add('on');P.scrollTop=0;
