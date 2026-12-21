@@ -157,6 +157,8 @@ body.sala #chat{z-index:12;left:max(8px,calc(50% - 260px));right:max(8px,calc(50
 body.zurdo #chtoast{left:auto;right:8px}body:not(.jugando):not(.sala) #chtoast{display:none}
 #chtoast div{background:rgba(14,22,34,.82);color:#fff;border-radius:12px;padding:6px 10px;font-size:13.5px;line-height:1.3;animation:chEntra .25s ease-out}#chtoast b{color:#ffd966}
 @keyframes chEntra{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+#reloj{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(58px + env(safe-area-inset-bottom));z-index:5;background:rgba(14,22,34,.7);color:#fff;font-weight:800;font-size:14px;padding:4px 11px;border-radius:11px;font-variant-numeric:tabular-nums;pointer-events:none}#reloj.poco{background:#d7263d;animation:brilla 1s infinite}
+body:not(.jugando) #reloj{display:none!important}
 /* barra de fuerza de dos toques (como rocco-footgolf) */
 #swing{position:fixed;left:14px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:5;display:none;flex-direction:column;align-items:center;gap:6px;width:84px;touch-action:none;-webkit-user-select:none;user-select:none}
 body.jugando #swing.on{display:flex}body.zurdo #swing{left:auto;right:14px}
@@ -177,7 +179,7 @@ body.ctlbarra #chtoast{left:108px}body.ctlbarra.zurdo #chtoast{left:auto;right:1
 <div id="hud"></div>
 <div id="top2"><button id="bsal" title="Salir" aria-label="Salir">✕</button><button id="bopc" title="Opciones" aria-label="Opciones">⚙</button><button id="btar" title="Tarjeta de juego" aria-label="Tarjeta de juego"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M2.5 10h19M2.5 14.5h19M8 5v14M13 5v14"/></svg></button><button id="bsnd" title="Sonido" aria-label="Sonido">🔊</button><button id="bchat" class="chb" title="Chat escrito" aria-label="Chat escrito"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/></svg><span class="nb"></span></button><button id="bvoz" class="chb" title="Entrar al chat de voz" aria-label="Entrar al chat de voz"></button></div>
 <div id="fps"></div><script>if(/[?&]fps=1/.test(location.search))document.body.classList.add('verfps')</script><div id="btns"><button id="balto"><b>⤵</b>Tiro bajo</button><button id="bver"><b>🎥</b>Ver hoyo</button></div>
-<div id="chat" role="dialog" aria-label="Chat de la partida"><div class="ct"><span>Chat de la partida</span><button type="button" id="chx" aria-label="Cerrar chat">✕</button></div><div id="chvz"></div><div id="chl" aria-live="polite"></div><div id="chr"></div><form id="chf" autocomplete="off"><input id="chin" type="text" maxlength="140" enterkeyhint="send" autocomplete="off" autocorrect="on" autocapitalize="sentences" placeholder="Escribí un mensaje…" aria-label="Mensaje"><button type="submit" aria-label="Enviar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 3 10 14M21 3l-7 18-4-7-7-4z"/></svg></button></form></div><div id="chtoast"></div><div id="swing" aria-label="Barra de fuerza"><div id="swm"></div><div class="tubo"><i id="swz"></i><i id="swl"></i><i id="swh"></i><i id="swf"></i><i id="swn"></i></div><button id="bpat" type="button">PATEAR</button></div><div id="riv"></div><div id="espera"></div><div id="aviso"></div><div id="lect"></div><div id="ayuda"></div>
+<div id="chat" role="dialog" aria-label="Chat de la partida"><div class="ct"><span>Chat de la partida</span><button type="button" id="chx" aria-label="Cerrar chat">✕</button></div><div id="chvz"></div><div id="chl" aria-live="polite"></div><div id="chr"></div><form id="chf" autocomplete="off"><input id="chin" type="text" maxlength="140" enterkeyhint="send" autocomplete="off" autocorrect="on" autocapitalize="sentences" placeholder="Escribí un mensaje…" aria-label="Mensaje"><button type="submit" aria-label="Enviar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 3 10 14M21 3l-7 18-4-7-7-4z"/></svg></button></form></div><div id="chtoast"></div><div id="reloj" style="display:none" aria-live="off"></div><div id="swing" aria-label="Barra de fuerza"><div id="swm"></div><div class="tubo"><i id="swz"></i><i id="swl"></i><i id="swh"></i><i id="swf"></i><i id="swn"></i></div><button id="bpat" type="button">PATEAR</button></div><div id="riv"></div><div id="espera"></div><div id="aviso"></div><div id="lect"></div><div id="ayuda"></div>
 <div id="opc"><div class="m"></div></div><div id="tarj"><div class="m"></div></div><div id="pantalla"></div><div id="carga">Cargando…</div>
 <script src="datos.js"></script><script src="fisica.js"></script><script src="navarro.js"></script><script src="bot.js"></script><script src="net.js"></script>
 <script type="module">
@@ -709,34 +711,47 @@ function cargaHoyo(i){
   hud();botones();$('ayuda').textContent='';$('lect').style.display='none';AVS.forEach((a,k)=>a.G.visible=V?(!V.fuera.has(k)&&(V.real?k<V.n:k===V.yo)):k===0);if(V)vsHoyo(i);
   aviso(`<div class="sub" style="color:#f2b705;font-weight:700">PAR ${h.par} · ${Math.round(dist())} m${rain?' · 🌧️ lluvia':''}</div>${esc(h.nombre.split('·')[1].trim())}<div class="sub">${esc(h.nota)}</div>`,3600);
 }
+const DADA_M=1,RELOJ_S=20;
 const LOFT_ALTO=44*Math.PI/180,loftPara=D=>alto&&D>=5?Math.max(loftDe(D),LOFT_ALTO):loftDe(D);
 // con la barra el error al azar baja (60%): la mayor parte la pone el timing del jugador, como en rocco-footgolf
 function tiro(pot,dir,ruido,tim){return BOT.tiroGen(h,ST,bolaP.x,bolaP.y,pot,dir,ruido,alto,DIF().err*(tim!=null?.6:1))}
 const wp=(x,y,z)=>new V3(x,heightAt(x,y)+z,-y),posBola=()=>wp(bolaP.x,bolaP.y,bolaP.z+RB);
 function entrada(r){const Pp=r.pts;let i=Pp.length-1;while(i>0&&['agua','fuera'].includes(superficie(h,Pp[i][0],Pp[i][1])))i--;let x=Pp[i][0],y=Pp[i][1];const j=Math.max(0,i-2),dx=x-Pp[j][0],dy=y-Pp[j][1],l=Math.hypot(dx,dy);if(l>.01){x-=dx/l*1.6;y-=dy/l*1.6}if(['agua','fuera'].includes(superficie(h,x,y))){x=Pp[i][0];y=Pp[i][1]}return {x,y}}
 const ayudaTiro=()=>ctrlK==='barra'?'Arrastrá al costado para apuntar · mantené PATEAR para la fuerza, soltá y tocá de nuevo en la franja verde':dist()<14?'Toque corto: arrastrá hacia abajo (fuerza) y al costado (dirección)':'Arrastrá hacia abajo para la fuerza y al costado para apuntar · soltá para patear';
-function nuevoTurno(sinViento){if(V&&V.real&&!sinViento)realSiguiente();if(!sinViento)nuevoViento();progVs(false);aimT=headingHoyo();estado='aim';popT=(V&&V.real)?1:0;plP=null;hud();$('ayuda').textContent=ayudaTiro();pintaBarra();if(V&&V.modo==='onreal'&&V.cur!==V.yo)$('ayuda').textContent='⏳ Turno de '+nom1(jug)+'… mirá cómo patea'}
+let relojT=0,relojU=-1;
+// reloj de tiro: en el online cada uno tiene RELOJ_S segundos para patear; si se acaba, sale un tiro corto hacia donde apunta
+function actReloj(dt){const e=$('reloj'),on=!!(V&&V.red&&jugando&&estado==='aim'&&esMiTurno()&&V.yo>=0),pausa=!on||CH.ab||V.red.ok===false||!!V.pideFoto||restaurando;
+  // con el chat abierto o reconectando, el reloj se frena (sigue a la vista)
+  if(pausa){actReloj.u=0;if(on){e.style.display='block';relojU=-1;return}if(e.style.display!=='none')e.style.display='none';relojU=-1;return}
+  // en tiempo real (no con el dt del cuadro, que se recorta si el celular va lento)
+  const ahora=performance.now();relojT+=Math.min(5,(ahora-(actReloj.u||ahora))/1000);actReloj.u=ahora;const q=Math.max(0,Math.ceil(RELOJ_S-relojT));if(q!==relojU){relojU=q;e.style.display='block';e.textContent='⏱ '+q+' s';e.classList.toggle('poco',q<=5);if(q<=5&&q>0&&sonido)tono(1040,.06,'square',.05)}
+  if(relojT>=RELOJ_S){relojT=0;if(SW.f==='baja'){swingImpacto();return}swingCancela();drag=null;giro=null;aviso('⏱ Se acabó el tiempo',1200,'abajo');patear(Math.min(1,dist()*.75/ST.dmax))}}
+function nuevoTurno(sinViento){relojT=0;if(V&&V.real&&!sinViento)realSiguiente();if(!sinViento)nuevoViento();progVs(false);aimT=headingHoyo();estado='aim';popT=(V&&V.real)?1:0;plP=null;hud();$('ayuda').textContent=ayudaTiro();pintaBarra();if(V&&V.modo==='onreal'&&V.cur!==V.yo)$('ayuda').textContent='⏳ Turno de '+nom1(jug)+'… mirá cómo patea'}
 function patear(pot,tim){
   if(!esMiTurno()||estado!=='aim')return;
   const t=tiro(pot,aimT,true,tim);if(tim!=null){const c=ctrlJ(),zurdo=GIO_ZURDO&&PJ&&PJ.esGio?-1:1;// temprano tira hacia adentro, tarde empuja hacia afuera
     t.dir+=tim*BARRA.abre*DIF().err/c*zurdo*Math.PI/180;t.v*=1-BARRA.pierde*Math.abs(tim)/c}
   const ss=nuevaSemilla(),r=simular(h,bolaP.x,bolaP.y,t.v,t.dir,t.loft,viento,2,BOT.mulberry(ss)),g0=golpes;
   if(r.fin==='agua'||r.fin==='fuera')r.ent=entrada(r);
-  if(V&&V.modo==='onreal'&&V.red){V.ultTiro={t:'tiro',h:hoyoI,k:V.cur,g:g0,pot,aim:aimT,v:t.v,dir:t.dir,loft:t.loft,ss,fin:r.fin,x:r.x,y:r.y,sup:r.sup,ex:r.ent?r.ent.x:null,ey:r.ent?r.ent.y:null};V.red.enviar(V.ultTiro)}
+  // pelota dada (online, como una concesión de match play): a menos de 1 m del hoyo se cuenta el putt y entra sola
+  if(V&&V.red&&r.fin==='quieta'&&g0+2<=tope&&Math.hypot(r.x-h.hoyo[0],r.y-h.hoyo[1])<DADA_M)r.dada=1;
+  if(V&&V.modo==='onreal'&&V.red){V.ultTiro={t:'tiro',h:hoyoI,k:V.cur,g:g0,pot,aim:aimT,v:t.v,dir:t.dir,loft:t.loft,ss,fin:r.fin,x:r.x,y:r.y,sup:r.sup,ex:r.ent?r.ent.x:null,ey:r.ent?r.ent.y:null,dada:r.dada?1:0};V.red.enviar(V.ultTiro)}
   lanzar(r,pot,aimT,t.loft)}
 function patearRemoto(m){
   V.vistos.add(m.h+'-'+m.k+'-'+m.g);
   const r=simular(h,bolaP.x,bolaP.y,m.v,m.dir,m.loft,viento,2,BOT.mulberry(m.ss));
-  r.fin=m.fin;r.x=m.x;r.y=m.y;r.sup=m.sup;r.ent=m.ex!=null?{x:m.ex,y:m.ey}:null;aimT=m.aim;lanzar(r,m.pot,m.aim,m.loft)}
+  r.fin=m.fin;r.x=m.x;r.y=m.y;r.sup=m.sup;r.ent=m.ex!=null?{x:m.ex,y:m.ey}:null;r.dada=m.dada?1:0;aimT=m.aim;lanzar(r,m.pot,m.aim,m.loft)}
 function lanzar(r,pot,aim,loft){
-  giro=null;golpes++;previa={x:bolaP.x,y:bolaP.y};pend={r};kick={t:0,pot,aim,b0:posBola().clone(),tipo:tipoGio(superficie(h,bolaP.x,bolaP.y),loft||0,pot)};estado='kick';hud();$('ayuda').textContent='';$('lect').style.display='none';prev.visible=false;[ringFin,ringCae,ringErr].forEach(m=>m.visible=false);
+  giro=null;relojT=0;golpes++;previa={x:bolaP.x,y:bolaP.y};pend={r};kick={t:0,pot,aim,b0:posBola().clone(),tipo:tipoGio(superficie(h,bolaP.x,bolaP.y),loft||0,pot)};estado='kick';hud();$('ayuda').textContent='';$('lect').style.display='none';prev.visible=false;[ringFin,ringCae,ringErr].forEach(m=>m.visible=false);
 }
 function terminar(){
   const r=anim.r;anim=null;
   if(r.fin==='hoyo'){const lp=r.pts[r.pts.length-1];caida={t:0,x:lp[0],y:lp[1]};SND.hoyo();aplauso(2,.35);cierreLuego(false,600);estado='hoyo';return}
   if(r.fin==='agua'||r.fin==='fuera'){SND.agua(r.fin);golpes++;hud();const p=wp(r.x,r.y,0);if(r.fin==='agua')for(let i=0;i<60;i++){const a=Math.random()*6.28,s=1+Math.random()*3;brota(p.x,p.y,p.z,Math.cos(a)*s,3+Math.random()*5,Math.sin(a)*s,1.1,0xcfeaff)}
     aviso(r.fin==='agua'?'💦 ¡Al agua!<div class="sub">+1 golpe · pateás desde donde entró</div>':'🚫 Fuera de la cancha<div class="sub">+1 golpe · pateás desde el límite</div>',2300);bolaP.x=r.x;bolaP.y=r.y;bolaP.z=-2;espera={d:r.ent||entrada(r),t:0};estado='agua';return}
-  bolaP.x=r.x;bolaP.y=r.y;bolaP.z=0;const s=r.sup;if(s==='arena')aviso('🏖️ Arena',1000);else if(s==='green')aviso('🟢 En el green',900);
+  bolaP.x=r.x;bolaP.y=r.y;bolaP.z=0;
+  if(r.dada){golpes++;hud();caida={t:0,x:r.x,y:r.y,dur:.9};SND.hoyo();aviso(`🤝 Dada<div class="sub">Quedó a ${Math.round(Math.hypot(r.x-h.hoyo[0],r.y-h.hoyo[1])*100)} cm: se cuenta el putt (+1 golpe)</div>`,2000);cierreLuego(false,1000);estado='hoyo';return}
+  const s=r.sup;if(s==='arena')aviso('🏖️ Arena',1000);else if(s==='green')aviso('🟢 En el green',900);
   if(golpes>=tope){aviso('Levantás el balón<div class="sub">Máximo de golpes del hoyo</div>',1700);golpes=tope;estado='hoyo';cierreLuego(true,1300);return}
   if(Math.hypot(h.hoyo[0]-r.x,h.hoyo[1]-r.y)<5){aplauso(2.2,.3);animoP=Math.max(animoP,.7)}
   nuevoTurno();
@@ -814,9 +829,9 @@ function vsMiFin(mi){
   const v=V,k=V.cur;
   if(V.real){V.timers.push(setTimeout(()=>{if(V!==v||!jugando||hoyoI!==mi||V.cur!==k||V.resuelto===mi)return;const sk=V.S[k];sk.hecho=true;sk.g=golpes;
     if(V.S.every(s=>s.hecho)){vsResuelve(mi);return}
-    celeb=false;celebT=0;reac=null;caida=null;nuevoTurno();aviso('🎯 Turno de '+esc(nom1(jug)),1500)},TV(3000)));return}
+    celeb=false;celebT=0;reac=null;caida=null;nuevoTurno();aviso('🎯 Turno de '+esc(nom1(jug)),1500)},TV(1900)));return}
   V.miHecho=true;progVs(true);
-  V.timers.push(setTimeout(()=>{if(V!==v||!jugando||hoyoI!==mi)return;V.celebOk=true;vsChequea(mi)},TV(3600)))}
+  V.timers.push(setTimeout(()=>{if(V!==v||!jugando||hoyoI!==mi)return;V.celebOk=true;vsChequea(mi)},TV(2400)))}
 function vsChequea(mi){if(!V||hoyoI!==mi||V.resuelto===mi||V.real)return;
   if(!V.celebOk||!V.miHecho)return;
   if(rivales().some(k=>!rvDe(k,mi).hecho)){panelRival();return}
@@ -831,9 +846,9 @@ function vsResuelve(mi){
   else{const segundo=r.map((g,k)=>({g,k})).filter(o=>o.k!==win).sort((a,b)=>a.g-b.g||a.k-b.k)[0].k,neutro=V.yo<0,gane=neutro||win===V.yo;
     ch=neutro?`<b>${esc(nom[win])}</b>: ${esc(frase(GASTA,nom[segundo]))}`:gane?esc(frase(GASTA,nom[segundo])):'😤 '+esc(frase(BRONCA,nom[win]));
     if(gane){SND.vitoreo();confeti()}else{SND.abucheo();animoP=.9}}
-  aviso(`<span style="color:${win<0?'#fff':'#f2b705'}">${t} · ${r.join(' a ')}</span><div class="sub">${ch}</div>`,5000,'abajo');panelRival();
+  aviso(`<span style="color:${win<0?'#fff':'#f2b705'}">${t} · ${r.join(' a ')}</span><div class="sub">${ch}</div>`,3400,'abajo');panelRival();
   const v=V;V.timers.push(setTimeout(()=>{if(V!==v||!jugando||hoyoI!==mi)return;
-    if(mi+1<NHJ)cargaHoyo(mi+1);else pantallaFinalVs()},TV(5300)))}
+    if(mi+1<NHJ)cargaHoyo(mi+1);else pantallaFinalVs()},TV(3600)))}
 function pantallaFinalVs(){
   if(V.red)olvidaEnJuego();jugando=false;document.body.classList.remove('jugando');sonidoLluvia(false);
   const ms=marcador(),ts=V.p.map((_,k)=>V.res.reduce((x,r)=>x+r[k],0)),orden=V.p.map((_,k)=>k).sort((a,b)=>ms[b]-ms[a]||ts[a]-ts[b]||a-b),w=orden[0],s=orden[1],win=ms[w]===ms[s]&&ts[w]===ts[s]?-1:w,gan=win<0?null:jugVs(win),porGolpes=gan&&ms[w]===ms[s];
@@ -1440,6 +1455,8 @@ const potPrev=()=>ctrlK==='barra'?(SW.f==='carga'?SW.m:SW.f==='baja'?SW.p:Math.m
 const camPos=new V3(),camLook=new V3();let camInit=false;
 const fwd=t=>new V3(Math.cos(t),0,-Math.sin(t));
 const T_RUN=.95,T_HIT=1.22,T_FOLLOW=1.75,T_END=2.7;
+// vuelo de presentación de cada hoyo (antes 3,4 s): con 4 jugadores y 9 hoyos todo suma
+const T_INTRO=2.2;
 
 // ---------- festejos y bronca (reacción al ganar / perder un hoyo) ----------
 let reac=null;
@@ -1625,7 +1642,7 @@ function posePlayer(t,dt){
 const _jp=new V3();function jugPos(){const g=PJ.gio;if(PJ.esGio&&g&&g.w.visible){const bd=g.w.getObjectByName('Body');if(bd){bd.getWorldPosition(_jp);_jp.y=g.w.position.y;return _jp.clone()}}return PJ.G.position.clone()}
 function camaras(dt){
   const b=posBola();let tp,tl,k=4;
-  if(estado==='intro'){const T=Math.min(1,introT/3.2),e=T*T*(3-2*T),hp=wp(h.hoyo[0],h.hoyo[1],0),tee=wp(h.linea[0][0],h.linea[0][1],0),f0=fwd(Math.atan2(h.hoyo[1]-bolaP.y,h.hoyo[0]-bolaP.x));
+  if(estado==='intro'){const T=Math.min(1,introT/(T_INTRO-.2)),e=T*T*(3-2*T),hp=wp(h.hoyo[0],h.hoyo[1],0),tee=wp(h.linea[0][0],h.linea[0][1],0),f0=fwd(Math.atan2(h.hoyo[1]-bolaP.y,h.hoyo[0]-bolaP.x));
     const mid=hp.clone().lerp(tee,e),alt=60*(1-e)*(1-e)+8;tp=mid.clone().addScaledVector(f0,-(14+70*(1-e)*(1-e))).add(new V3(0,alt+4,0)).addScaledVector(new V3(-f0.z,0,f0.x),8*(1-e));tl=mid.clone().addScaledVector(f0,14*(1-e)).add(new V3(0,1,0));k=6}
   else if(estado==='aim'){const f=fwd(aimT),rr=new V3(-f.z,0,f.x),dd=dist(),corto=dd<14;
     // al hombro: detrás del jugador y del lado contrario a él, baja, mirando la pelota y el camino al hoyo
@@ -1681,24 +1698,25 @@ function loop(ts){
   if(!ambN&&sonido&&AC&&RF.ambiente&&RF.ambiente.length)ambiente();if(ambN)ambN.g.gain.value=Math.min(.42,.14+.025*Math.hypot(viento[0],viento[1]));
   fpsA=fpsA*.95+(1/dt)*.05;fpsT+=dt;if(fpsT>.5){fpsT=0;$('fps').textContent=Math.round(fpsA)+' fps'+(nivelCalidad?' · calidad '+(nivelCalidad===1?'media':'baja'):'')}
   if(ts>3000){if(fpsA<36)tBajo+=dt;else tBajo=Math.max(0,tBajo-dt);if(tBajo>2.5)bajaCalidad()}
-  if(estado==='intro'){introT+=dt;if(introT>3.4){if(primera){primera=false;nuevoTurno(true)}else{estado='aim';aimT=headingHoyo()}}}
+  if(estado==='intro'){introT+=dt;if(introT>T_INTRO){if(primera){primera=false;nuevoTurno(true)}else{estado='aim';aimT=headingHoyo()}}}
   if(celeb)celebT+=dt;
   if(estado==='kick'&&anim&&kick&&kick.t>T_HIT+.55)estado='chase';
   if(kick){kick.t+=dt;if(pend&&kick.t>=T_HIT){anim={r:pend.r,t:0};pend=null;SND.patada(kick.pot);chaseDir.copy(fwd(kick.aim));const p=posBola();for(let i=0;i<10;i++)brota(p.x,p.y,p.z,(Math.random()-.5)*2,1+Math.random()*1.5,(Math.random()-.5)*2,.6,0x9bd16f)}if(kick.t>T_END)kick=null}
   let volando=false;
-  if(anim){volando=true;anim.t+=dt;const n=anim.r.pts.length,fi=anim.t/(2/120),i=Math.min(n-1,Math.floor(fi)),j=Math.min(n-1,i+1),fr=fi-i,A=anim.r.pts[i],B=anim.r.pts[j];
+  // el rodado lejos del hoyo va al doble de velocidad: lo que importa (el vuelo y los últimos metros) sigue a velocidad real
+  if(anim){volando=true;{const q=anim.r.pts[Math.min(anim.r.pts.length-1,Math.floor(anim.t/(2/120)))];anim.t+=dt*(q&&q[2]<.02&&anim.t>.1&&Math.hypot(q[0]-h.hoyo[0],q[1]-h.hoyo[1])>4?2:1)}const n=anim.r.pts.length,fi=anim.t/(2/120),i=Math.min(n-1,Math.floor(fi)),j=Math.min(n-1,i+1),fr=fi-i,A=anim.r.pts[i],B=anim.r.pts[j];
     const old=bola.position.clone();bolaP.x=A[0]+(B[0]-A[0])*fr;bolaP.y=A[1]+(B[1]-A[1])*fr;bolaP.z=A[2]+(B[2]-A[2])*fr;const np=posBola();
     ballVel.copy(np).sub(old).divideScalar(Math.max(dt,.001));const mv=np.clone().sub(old),L=mv.length();if(L>1e-5)bola.rotateOnWorldAxis(new V3(0,1,0).cross(mv).normalize(),L/RB);
     if(A[2]>.15&&B[2]<=.15&&i>3){const sp=superficie(h,A[0],A[1]);if(sp!=='agua'&&sp!=='fuera'){for(let k=0;k<7;k++)brota(np.x,np.y+.05,np.z,(Math.random()-.5)*3,1.2+Math.random()*2,(Math.random()-.5)*3,.6,sp==='arena'?0xf0dc9a:0x8cc15f);SND.toc(sp,Math.min(1,.4+Math.abs(A[2]-B[2])*2))}}
     if(anim.r.ev)for(const e of anim.r.ev)if(!e.ok&&i>=e.i){e.ok=true;if(e.tipo==='palo'){SND.palo();flagHit=1;aviso('🚩 ¡Pegó en la bandera!',1200)}else{SND.toc('green',.5);aviso('😬 ¡Rozó el borde y salió!',1300)}}
     if(i>=n-1)terminar()}
-  if(caida){caida.t+=dt;const u=Math.min(1,caida.t/.4),e=u*u*(3-2*u);bolaP.x=caida.x+(h.hoyo[0]-caida.x)*e;bolaP.y=caida.y+(h.hoyo[1]-caida.y)*e;bolaP.z=u<.6?0:-RB*1.2*((u-.6)/.4);if(u>=1)caida=null}
+  if(caida){caida.t+=dt;const u=Math.min(1,caida.t/(caida.dur||.4)),e=u*u*(3-2*u);bolaP.x=caida.x+(h.hoyo[0]-caida.x)*e;bolaP.y=caida.y+(h.hoyo[1]-caida.y)*e;bolaP.z=u<.6?0:-RB*1.2*((u-.6)/.4);if(u>=1)caida=null}
   if(espera){espera.t+=dt;if(espera.t>1.2){bolaP.x=espera.d.x;bolaP.y=espera.d.y;bolaP.z=0;espera=null;if(golpes>=tope){golpes=tope;aviso('Levantás el balón',1400);estado='hoyo';cierreLuego(true,1200)}else nuevoTurno()}}
   aplicaBola();const bp=posBola();bola.position.copy(bp);bola.position.y-=RB*.3;bola.visible=!(estado==='agua'&&espera&&espera.t>.15);
   actEstela(volando,volando?bp:null);
   if(window.__pose!=null){kick={t:window.__pose,pot:.85,aim:aimT,b0:kick?kick.b0:posBola().clone()};estado='kick';pend=null}
   if(V&&V.real&&V.cola.length&&estado==='aim')procesaCola();
-  actSwing(dt);actPreview();posePlayer(ts,dt);esperaReal(ts,dt);actBolaRival(ts);aplicaReac(dt);aplicaVicio(dt);actGio(dt);actManos();actPublico(ts);camaras(dt);
+  actSwing(dt);actReloj(dt);actPreview();posePlayer(ts,dt);esperaReal(ts,dt);actBolaRival(ts);aplicaReac(dt);aplicaVicio(dt);actGio(dt);actManos();actPublico(ts);camaras(dt);
   const pa=flagG.attributes.position;for(let i=0;i<pa.count;i++){const x=pa.getX(i);pa.setZ(i,Math.sin(ts/220+x*3.2)*.09*x+Math.sin(ts/45)*.25*flagHit*x)}flagHit=Math.max(0,flagHit-dt*1.4);pa.needsUpdate=true;flag.rotation.y=-Math.atan2(-viento[1],viento[0])+Math.PI;
   aguaTex.offset.x+=dt*.012;aguaTex.offset.y+=dt*.007;nubes.rotation.y+=dt*.004;
   sun.target.position.copy(bp);sun.position.copy(bp).add(SUNOFF);
