@@ -821,7 +821,9 @@ function salirPartida(){
 // íconos de los menús: trazo propio, mismo grosor en todos
 function ico(k){const d={solo:'<circle cx="8" cy="17" r="4"/><path d="M15 21V3l6 3.5-6 3.5"/>',maq:'<rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 8V5"/><circle cx="12" cy="3.6" r="1.2"/><path d="M9 13v1M15 13v1M9.5 17h5"/>',dos:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.6"/><path d="M16.5 14.2c2.6-.2 4.5 1.9 4.5 4.8"/>',web:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.8 3.8 5.8 3.8 9s-1.2 6.2-3.8 9c-2.6-2.8-3.8-5.8-3.8-9S9.4 5.8 12 3z"/>',tor:'<path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4a3 3 0 0 0 3.5 4M17 6h3a3 3 0 0 1-3.5 4M12 14v3M8 21h8M10 17h4l.5 4h-5z"/>',mas:'<path d="M12 5v14M5 12h14"/>',env:'<path d="M21 3 10 14M21 3l-7 18-4-7-7-4z"/>',llave:'<circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M17 6l3 3M15 8l2 2"/>',flag:'<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',rayo:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>'}[k];return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`}
 // ---------- pantallas de inicio ----------
-function pantallaInicio(){$('tarj').classList.remove('on');
+// saca ?sala= de la dirección al salir del online (sólo después de haber leído el link al arrancar)
+let linkLeido=false;function limpiaLinkSala(){if(linkLeido&&/[?&]sala=/.test(location.search))try{history.replaceState(null,'',location.pathname)}catch(e){}}
+function pantallaInicio(){$('tarj').classList.remove('on');limpiaLinkSala();
   setCurso(ls.g('curso','clasica'));
   jugando=false;document.body.classList.remove('jugando','vs');sonidoLluvia(false);
   const P=$('pantalla');P.classList.add('on');P.scrollTop=0;
@@ -841,7 +843,7 @@ function pantallaInicio(){$('tarj').classList.remove('on');
   $('m5').onclick=abreOpciones}
 function eligeDos(modo,tit,tit2,tit1){
   selCtx={titulo:tit1||'Elegí tu jugador',onPick:a=>{selCtx={titulo:tit2,excluir:a,azar:modo==='bot',atras:()=>eligeDos(modo,tit,tit2,tit1),onPick:b=>{selCtx=null;empezarVs({modo,miId:a,rivalId:b,seed:nuevaSemilla()})}};pantallaSel()}};pantallaSel()}
-function pantallaOnline(){
+function pantallaOnline(){limpiaLinkSala();
   const P=$('pantalla');P.classList.add('on');
   P.innerHTML=`<header><button id="vol">‹</button><span>🌐 Versus online</span></header>
   <div style="text-align:center;color:#667;font-size:14px;margin-bottom:12px">Salas de 2 a 4 jugadores, todos contra todos. Uno crea la sala y comparte el código: juegan desde sus celulares por turnos o a la vez, con el mismo viento.</div>
@@ -937,7 +939,7 @@ function crearTorneo(sel,datos){
 const linkTor=(T,m,A,host)=>{const c=T.cod+String(m.id).padStart(2,'0'),b=location.origin+location.pathname;return host?`${b}?online=crear&cod=${c}&jug=${A}&tipo=${T.tipo}&tor=${T.cod}&m=${m.id}&h=${T.nh}&k=${T.curso||'clasica'}`:`${b}?online=unir&cod=${c}&jug=${A}&tor=${T.cod}&m=${m.id}&h=${T.nh}&k=${T.curso||'clasica'}`};
 function torInvita(T,m,quien){const A=torJ(m.a),B=torJ(m.b),yo=quien===0?A:B,ot=quien===0?B:A;
   const tx=`⚽ *${T.nombre}* · ${m.r}\nTu partido: *${yo.nombre}* vs ${ot.nombre} (${T.nh} hoyos)\nTocá este link y se arma solo la sala${quien===0?' (la creás vos, esperá a tu rival)':''}:\n${linkTor(T,m,yo.id,quien===0)}`;
-  window.open('https://wa.me/?text='+encodeURIComponent(tx),'_blank')}
+  abreWA(tx)}
 function torSimula(T,m,cb){
   setCurso(T.curso||'clasica');
   const hs=CANCHAS.slice(0,T.nh),A=torJ(m.a),B=torJ(m.b),SA=statsDe(A.rank),SB=statsDe(B.rank),seed=Math.floor(Math.random()*1e9),res=[];let i=0;
@@ -973,7 +975,7 @@ function pantallaTorneo(T,tab){
   P.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const m=M(b.dataset.c),A=torJ(m.a),B=torJ(m.b),v=prompt(`Hoyos ganados por ${A.nombre} y por ${B.nombre}, separados por guion (ej. 5-4):`);if(!v)return;const p=v.split(/[-–: ]+/).map(Number);if(p.length<2||p.some(isNaN))return alert('Formato: 5-4');const g=prompt('Golpes totales de cada uno, separados por guion (ej. 31-33). Sirve para desempatar:','')||'0-0',q=g.split(/[-–: ]+/).map(Number);
     const t=torRegistra(T.cod,{mid:m.id,pa:m.a,pb:m.b,ma:p[0],mb:p[1],ga:q[0]||0,gb:q[1]||0,res:[]});pantallaTorneo(t||T,tab)});
   P.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{const [id,w]=b.dataset.w.split(':'),L=torAll(),t=L.find(x=>x.id===T.id),m=t.part.find(x=>x.id===+id);m.w=+w;torAvanza(t);torGuarda(t);pantallaTorneo(t,tab)});
-  $('tshare').onclick=()=>window.open('https://wa.me/?text='+encodeURIComponent(torTexto(T)),'_blank');
+  $('tshare').onclick=()=>abreWA(torTexto(T));
   $('tdel').onclick=()=>{if(confirm('¿Borrar este torneo?')){ls.s('torneos',torAll().filter(t=>t.id!==T.id));pantallaTorneos()}}}
 function torPremios(T){
   const Pj={};T.jug.forEach(id=>Pj[id]={id,hg:0,hj:0,g:0,uno:0,mej:null});
@@ -998,8 +1000,11 @@ function torTexto(T){
   return t+'\n⚽ FootGolf 3D · Mundialito Elite'}
 
 // ---------- códigos de sala por WhatsApp ----------
+// WhatsApp: en iPhone se abre la app directo (con window.open Safari deja una pestaña about:blank y al volver no aparece el juego)
+function esIOS(){return /iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)}
+function abreWA(tx){const t=encodeURIComponent(tx);if(esIOS())location.href='whatsapp://send?text='+t;else window.open('https://wa.me/?text='+t,'_blank')}
 const linkSala=c=>location.origin+location.pathname+'?sala='+encodeURIComponent(c);
-function enviaWA(c,para){const tx=`⚽ ¡Te desafío al FootGolf 3D del Mundialito Elite${para?', '+para:''}!\nEntrá a este link, elegí tu jugador y jugamos online de 2 a 4 jugadores, todos contra todos.\nCódigo de sala: *${c}*\n${linkSala(c)}`;window.open('https://wa.me/?text='+encodeURIComponent(tx),'_blank')}
+function enviaWA(c,para){const tx=`⚽ ¡Te desafío al FootGolf 3D del Mundialito Elite${para?', '+para:''}!\nEntrá a este link, elegí tu jugador y jugamos online de 2 a 4 jugadores, todos contra todos.\nCódigo de sala: *${c}*\n${linkSala(c)}`;abreWA(tx)}
 function pantallaCodigos(){const P=$('pantalla');P.classList.add('on');const L=ls.g('codigos',[]);
   const ip='style="width:100%;padding:10px;border-radius:10px;border:2px solid #ccd;font-size:16px;margin-bottom:8px;box-sizing:border-box"';
   P.innerHTML=`<header><button id="vol">‹</button><span>📲 Mis códigos</span></header>
@@ -1015,7 +1020,7 @@ function lobby(html,cancel){const P=$('pantalla');P.classList.add('on');P.innerH
 function listaLobby(lista){return `<div style="font-weight:800;margin:10px 0">${lista.length}/4 jugadores</div>`+lista.map((p,k)=>{const j=J.find(j=>j.id===p.pid);return `<div style="display:flex;align-items:center;gap:9px;text-align:left;margin:6px 0"><img src="fotos/p${j.id}.jpg" style="width:30px;height:40px;object-fit:cover;border-radius:5px"><span>${j.bandera} <b>${esc(j.nombre)}</b>${k===0?' · anfitrión':''}</span></div>`}).join('')}
 function creaSala(miId,fijo,tipo){
   const modo=tipo==='real'?'onreal':'online';
-  const cod=fijo||NET.codigoNuevo();let red,iniciada=false,lista=[{pid:miId,cid:'h'}];if(!pendTor)ls.s('salaMia',{c:cod,pid:miId,tipo:tipo||'rapido',t:Date.now()});
+  const cod=fijo||NET.codigoNuevo();let red,iniciada=false,lista=[{pid:miId,cid:'h'}];if(!pendTor){ls.s('salaMia',{c:cod,pid:miId,tipo:tipo||'rapido',t:Date.now()});try{history.replaceState(null,'',linkSala(cod))}catch(e){}}
   const cancel=()=>{if(red)red.cerrar();pantallaOnline()};
   const start=()=>{if(iniciada||lista.length<2)return;iniciada=true;const seed=nuevaSemilla();red.enviar({t:'start',seed,lista,pid:miId,dif:difK,tipo:tipo||'rapido',tor:pendTor,curso:cursoK});empezarVs({modo,p:lista.map(p=>p.pid),lista,yo:0,miId,rivalId:lista[1].pid,seed,red,host:true,cid:'h',difPrev:null,tor:pendTor})};
   const pinta=()=>{if(!$('llista'))return;$('llista').innerHTML=listaLobby(lista);$('lstart').disabled=lista.length<2};
@@ -1341,6 +1346,7 @@ function loop(ts){
 $('carga').style.display='none';pantallaInicio();requestAnimationFrame(loop);
 if(!location.search&&!sessionStorage.getItem('mm_bv')){sessionStorage.setItem('mm_bv','1');bienvenida()}
 {const q=new URLSearchParams(location.search);if(q.get('tor'))pendTor={c:q.get('tor'),m:+q.get('m'),h:+q.get('h')||NH,k:q.get('k')||'clasica'};if(q.get('fast'))window.__fast=1;if(q.get('modo')==='bot'||q.get('modo')==='turnos'){ac();empezarVs({modo:q.get('modo'),miId:+q.get('jug'),rivalId:+q.get('rival'),seed:+q.get('seed')||5})}else if(q.get('online')==='crear'){ac();creaSala(+q.get('jug'),q.get('cod'),q.get('tipo'))}else if(q.get('online')==='unir'){ac();unirseSala(q.get('cod'),+q.get('jug'))}if(q.get('sala')){const cs=q.get('sala').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,10);if(cs.length>=4){ac();const invitado=()=>{selCtx={titulo:'Elegí tu jugador · sala '+cs,atras:pantallaOnline,onPick:id=>{selCtx=null;unirseSala(cs,id)}};pantallaSel()},mia=salaMia(cs);if(mia)abrirComoHost(cs,()=>creaSala(mia.pid,cs,mia.tipo),invitado);else if(ls.g('codigos',[]).some(x=>x.c===cs))abrirComoHost(cs,()=>{selCtx={titulo:'Elegí tu jugador · tu sala '+cs,atras:pantallaOnline,onPick:id=>{selCtx=null;tipoSala(id,cs)}};pantallaSel()},invitado);else invitado()}}if(q.get('reac')){setTimeout(()=>{ponReac(q.get('reac'));window.__dbg.estado='celeb';window.__reacT=+q.get('rt')||0},900)}
+linkLeido=true;
 if(q.get('modo')&&q.get('vista')){const [az,d,el,ly]=q.get('vista').split(',').map(Number);window.__vista={az,d,el,ly}}
 if(q.get('jug')&&!q.get('modo')&&!q.get('online')&&!q.get('sala')){ac();empezar(+q.get('jug'));if(q.get('pose'))window.__pose=+q.get('pose');if(q.get('vista')){const [az,d,el,ly]=q.get('vista').split(',').map(Number);window.__vista={az,d,el,ly}}}}
 window.__dbg={empezarVs,msgJuego,marcador,realSiguiente,vsChequea,progVs,actBolaRival,creaSala,unirseSala,iniciaRev,salirPartida,get AVS(){return AVS},get bolas(){return bolasRivales},renderAplauso,vicio(k,u){bebK=k;bebU=u||0},ponReac,get reac(){return reac},get kick(){return kick},get anim(){return anim},get pend(){return pend},get cur(){return V&&V.cur},get S(){return V&&V.S},get aviso(){return $('aviso').innerText},set golpes(v){golpes=v},get hoyoI(){return hoyoI},get jugando(){return jugando},get V(){return V},rvPon,vsResuelve,abreOpciones,set difK(v){difK=v},get estado(){return estado},set estado(v){estado=v},bolaP,patear,get h(){return h},empezar,cargaHoyo,get golpes(){return golpes},get tarjeta(){return tarjeta},cierraHoyo,pantallaFinal,set aimT(v){aimT=v},get aimT(){return aimT}};
