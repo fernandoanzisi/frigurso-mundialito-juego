@@ -127,12 +127,42 @@ button,input,select,textarea{font-family:inherit}
 #tarj .ley .g{width:19px;height:19px;font-size:10px;margin-right:4px}
 #tarj .fir{display:flex;gap:24px;padding:4px 14px 16px}#tarj .fir div{flex:1;border-top:1px solid #8d8672;padding-top:3px;font-size:11px;color:#6d705f;margin-top:18px}
 #tarj .gan{font-size:11px;font-weight:700;color:#8a6d00}
+/* chat de la partida online: escrito y de voz */
+#top2 .chb{display:none;position:relative}body.red #top2 .chb{display:grid}
+#top2 .chb svg{width:20px;height:20px}
+#bchat.on{background:rgba(215,38,61,.9)}
+#bchat .nb,.lchat .nb{position:absolute;top:-5px;right:-5px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:#d7263d;color:#fff;font-size:11px;font-weight:800;line-height:18px;display:none;box-shadow:0 0 0 2px rgba(14,22,34,.85)}#bchat .nb.on,.lchat .nb.on{display:block}
+#bvoz.on{background:rgba(31,122,69,.9)}#bvoz.on.mudo{background:rgba(120,90,20,.9)}#bvoz.con{opacity:.6}
+#bvoz.on.hab{box-shadow:0 0 0 3px rgba(120,230,150,.75),0 1px 6px rgba(0,0,0,.25)}
+#chat{position:fixed;left:8px;bottom:calc(10px + var(--kb,0px) + env(safe-area-inset-bottom));width:min(360px,calc(100vw - 100px));max-height:min(52vh,420px);display:none;flex-direction:column;z-index:7;background:rgba(14,22,34,.86);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-radius:14px;box-shadow:0 4px 18px rgba(0,0,0,.35);color:#fff;overflow:hidden}
+body.zurdo #chat{left:auto;right:8px}
+#chat .ct,#chvz,#chr,#chf{flex:none}@media(orientation:landscape) and (max-height:520px){#chat{max-height:calc(100vh - 20px - env(safe-area-inset-bottom) - env(safe-area-inset-top));max-height:calc(100dvh - 20px - env(safe-area-inset-bottom) - env(safe-area-inset-top) - var(--kb,0px))}#chat .ct{padding-top:5px;padding-bottom:3px}}
+body.jugando.red #chat.on,body.sala #chat.on{display:flex}
+body.sala #chat{z-index:12;left:max(8px,calc(50% - 260px));right:max(8px,calc(50% - 260px));width:auto}body.sala #chtoast{z-index:12;bottom:calc(14px + env(safe-area-inset-bottom))}body.sala #aviso{z-index:13}
+.lch{display:flex;gap:8px;margin-top:12px}.lch button{flex:1;position:relative;display:flex;align-items:center;justify-content:center;gap:7px;border:1.5px solid #d5d9e0;background:#fff;border-radius:12px;padding:11px 8px;font-size:15px;font-weight:700;color:#1b2330}.lch svg{width:20px;height:20px;flex:none}.lch .lvoz.on{background:#1f7a45;border-color:#1f7a45;color:#fff}.lch button:disabled{opacity:.6}
+#chat .ct{display:flex;align-items:center;gap:8px;padding:8px 8px 6px 12px;font-size:13px;font-weight:700;color:rgba(255,255,255,.7)}#chat .ct span{flex:1}
+#chx{width:32px;height:32px;border:0;border-radius:8px;background:rgba(255,255,255,.12);color:#fff;font-size:16px;line-height:1}
+#chvz{display:flex;flex-wrap:wrap;align-items:center;gap:5px;padding:0 10px 7px;font-size:12px;color:rgba(255,255,255,.7)}
+#chvz span{padding:2px 8px;border-radius:9px;background:rgba(255,255,255,.1);color:#fff}#chvz span.hab{background:#1f7a45}#chvz span.esp{opacity:.6}#chvz span.mal{background:rgba(179,38,30,.6)}
+#chvz button{display:inline-flex;align-items:center;gap:4px;margin-left:auto;border:1px solid rgba(255,255,255,.3);background:none;color:#fff;border-radius:9px;padding:4px 9px;font-size:12px;font-weight:700}#chvz button svg{width:15px;height:15px}
+#chl{flex:1;min-height:60px;overflow-y:auto;padding:4px 10px 6px;border-top:1px solid rgba(255,255,255,.1);-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+#chl .cm{margin:5px 0;font-size:14px;line-height:1.3;word-wrap:break-word}#chl .cm b{display:block;font-size:11.5px;color:#ffd966}#chl .cm.yo b{color:#9fd3ff}
+#chl .cs{margin:5px 0;font-size:12px;color:rgba(255,255,255,.55);font-style:italic}
+#chr{display:flex;gap:6px;overflow-x:auto;padding:6px 10px;scrollbar-width:none}#chr::-webkit-scrollbar{display:none}
+#chr button{flex:none;border:0;border-radius:14px;padding:6px 11px;background:rgba(255,255,255,.14);color:#fff;font-size:13px;font-weight:600;white-space:nowrap}#chr button:active{background:#d7263d}
+#chf{display:flex;gap:6px;padding:4px 8px 8px}
+#chin{flex:1;min-width:0;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);color:#fff;border-radius:10px;padding:8px 10px;font-size:16px}#chin::placeholder{color:rgba(255,255,255,.45)}
+#chf button{border:0;border-radius:10px;background:#d7263d;color:#fff;width:42px;display:grid;place-items:center}#chf button svg{width:19px;height:19px}
+#chtoast{position:fixed;left:8px;bottom:calc(64px + env(safe-area-inset-bottom));z-index:6;display:flex;flex-direction:column;gap:5px;max-width:min(300px,calc(100vw - 110px));pointer-events:none}
+body.zurdo #chtoast{left:auto;right:8px}body:not(.jugando):not(.sala) #chtoast{display:none}
+#chtoast div{background:rgba(14,22,34,.82);color:#fff;border-radius:12px;padding:6px 10px;font-size:13.5px;line-height:1.3;animation:chEntra .25s ease-out}#chtoast b{color:#ffd966}
+@keyframes chEntra{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 </style></head><body>
 <canvas id="c3"></canvas>
 <div id="hud"></div>
-<div id="top2"><button id="bsal" title="Salir" aria-label="Salir">✕</button><button id="bopc" title="Opciones" aria-label="Opciones">⚙</button><button id="btar" title="Tarjeta de juego" aria-label="Tarjeta de juego"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M2.5 10h19M2.5 14.5h19M8 5v14M13 5v14"/></svg></button><button id="bsnd" title="Sonido" aria-label="Sonido">🔊</button></div>
+<div id="top2"><button id="bsal" title="Salir" aria-label="Salir">✕</button><button id="bopc" title="Opciones" aria-label="Opciones">⚙</button><button id="btar" title="Tarjeta de juego" aria-label="Tarjeta de juego"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M2.5 10h19M2.5 14.5h19M8 5v14M13 5v14"/></svg></button><button id="bsnd" title="Sonido" aria-label="Sonido">🔊</button><button id="bchat" class="chb" title="Chat escrito" aria-label="Chat escrito"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/></svg><span class="nb"></span></button><button id="bvoz" class="chb" title="Entrar al chat de voz" aria-label="Entrar al chat de voz"></button></div>
 <div id="fps"></div><script>if(/[?&]fps=1/.test(location.search))document.body.classList.add('verfps')</script><div id="btns"><button id="balto"><b>⤵</b>Tiro bajo</button><button id="bver"><b>🎥</b>Ver hoyo</button></div>
-<div id="riv"></div><div id="espera"></div><div id="aviso"></div><div id="lect"></div><div id="ayuda"></div>
+<div id="chat" role="dialog" aria-label="Chat de la partida"><div class="ct"><span>Chat de la partida</span><button type="button" id="chx" aria-label="Cerrar chat">✕</button></div><div id="chvz"></div><div id="chl" aria-live="polite"></div><div id="chr"></div><form id="chf" autocomplete="off"><input id="chin" type="text" maxlength="140" enterkeyhint="send" autocomplete="off" autocorrect="on" autocapitalize="sentences" placeholder="Escribí un mensaje…" aria-label="Mensaje"><button type="submit" aria-label="Enviar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 3 10 14M21 3l-7 18-4-7-7-4z"/></svg></button></form></div><div id="chtoast"></div><div id="riv"></div><div id="espera"></div><div id="aviso"></div><div id="lect"></div><div id="ayuda"></div>
 <div id="opc"><div class="m"></div></div><div id="tarj"><div class="m"></div></div><div id="pantalla"></div><div id="carga">Cargando…</div>
 <script src="datos.js"></script><script src="fisica.js"></script><script src="navarro.js"></script><script src="bot.js"></script><script src="net.js"></script>
 <script type="module">
@@ -806,7 +836,8 @@ function empezarVs(c){
   V.S=p.map(()=>({x:0,y:0,g:0,hecho:false,tj:[]}));p.forEach((id,k)=>setJugador(id,k));activa(real?0:yo);tarjeta=V.S[Math.max(0,yo)].tj;V.cur=-1;
   mostrarJuego();cargaHoyo(0);
   V.cod=c.cod||null;guardaEnJuego();V.p.forEach((_,k)=>V.visto[k]=Date.now());
-  if(V.red)V.ping=setInterval(()=>{if(!V)return;guardaEnJuego();revisaAus();V.red.enviar({t:'ping',k:V.yo});const s=Date.now()-V.ult>20000;if(s!==!!V.sinSenal){V.sinSenal=s;panelRival()}},5000)}
+  if(VZ.on&&VZ.red!==V.red)vozOff(false);chatSala();
+  if(V.red)V.ping=setInterval(()=>{if(!V)return;guardaEnJuego();revisaAus();V.red.enviar({t:'ping',k:V.yo,vz:VZ.on?VZ.ses:0});const s=Date.now()-V.ult>20000;if(s!==!!V.sinSenal){V.sinSenal=s;panelRival()}},5000)}
 // ---- partido real: patea el que está más lejos del hoyo; los empates rotan en orden
 function realSwap(k){
   if(V.cur>=0){const sk=V.S[V.cur];sk.x=bolaP.x;sk.y=bolaP.y;sk.g=golpes}
@@ -899,9 +930,9 @@ function procesaCola(){
   const m=V.cola.find(q=>q.h===hoyoI&&q.k===V.cur&&q.g===golpes);if(!m)return;
   V.cola=V.cola.filter(q=>q!==m);if(V.cur===V.yo)return;patearRemoto(m)}
 function salirPartida(){
-  if(V&&V.red)olvidaEnJuego();
+  if(V&&V.red)olvidaEnJuego();vozOff();chatAbre(false);
   if(V){V.timers.forEach(clearTimeout);clearInterval(V.ping);if(V.red){try{V.red.enviar({t:'sal',k:V.yo,cid:V.cid})}catch(e){}const r=V.red;setTimeout(()=>r.cerrar(),300)}if(V.difPrev)difK=V.difPrev}
-  V=null;pendTor=null;AVS.forEach((a,k)=>a.G.visible=k===0);activa(0);jugando=false;document.body.classList.remove('vs');bolasRivales.forEach(b=>b.visible=false);pantallaInicio()}
+  V=null;pendTor=null;AVS.forEach((a,k)=>a.G.visible=k===0);activa(0);jugando=false;document.body.classList.remove('vs','red');bolasRivales.forEach(b=>b.visible=false);pantallaInicio()}
 // íconos de los menús: trazo propio, mismo grosor en todos
 function ico(k){const d={solo:'<circle cx="8" cy="17" r="4"/><path d="M15 21V3l6 3.5-6 3.5"/>',maq:'<rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 8V5"/><circle cx="12" cy="3.6" r="1.2"/><path d="M9 13v1M15 13v1M9.5 17h5"/>',dos:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.6"/><path d="M16.5 14.2c2.6-.2 4.5 1.9 4.5 4.8"/>',web:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.8 3.8 5.8 3.8 9s-1.2 6.2-3.8 9c-2.6-2.8-3.8-5.8-3.8-9S9.4 5.8 12 3z"/>',tor:'<path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4a3 3 0 0 0 3.5 4M17 6h3a3 3 0 0 1-3.5 4M12 14v3M8 21h8M10 17h4l.5 4h-5z"/>',mas:'<path d="M12 5v14M5 12h14"/>',env:'<path d="M21 3 10 14M21 3l-7 18-4-7-7-4z"/>',llave:'<circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M17 6l3 3M15 8l2 2"/>',flag:'<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',rayo:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>'}[k];return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`}
 // ---------- pantallas de inicio ----------
@@ -1107,21 +1138,22 @@ function listaLobby(lista,host){return `<div style="font-weight:800;margin:10px 
 function creaSala(miId,fijo,tipo){
   const modo=tipo==='real'?'onreal':'online';
   const cod=fijo||NET.codigoNuevo();let red,iniciada=false,lista=[{pid:miId,cid:'h'}],tFant=null;const echados=new Set();if(!pendTor){ls.s('salaMia',{c:cod,pid:miId,tipo:tipo||'rapido',t:Date.now()});try{history.replaceState(null,'',linkSala(cod))}catch(e){}}
-  const cancel=()=>{clearInterval(tFant);if(red)red.cerrar();pantallaOnline()};
+  const cancel=()=>{clearInterval(tFant);salaFin();if(red)red.cerrar();pantallaOnline()};
   const start=()=>{if(iniciada||lista.length<2)return;iniciada=true;lista[0].bo=bolaK;lista[0].bt=botaK;clearInterval(tFant);const seed=nuevaSemilla();red.enviar({t:'start',seed,lista,pid:miId,dif:difK,tipo:tipo||'rapido',tor:pendTor,curso:cursoK});empezarVs({modo,p:lista.map(p=>p.pid),lista,yo:0,miId,rivalId:lista[1].pid,seed,red,host:true,cid:'h',difPrev:null,tor:pendTor,cod})};
-  const pinta=()=>{if(!$('llista'))return;$('llista').innerHTML=listaLobby(lista,true);$('lstart').disabled=lista.length<2;$('llista').querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>echa(b.dataset.x))};
+  const pinta=()=>{if(LB&&LB.red===red)salaLista(lista);if(!$('llista'))return;$('llista').innerHTML=listaLobby(lista,true);$('lstart').disabled=lista.length<2;$('llista').querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>echa(b.dataset.x))};
   const echa=c=>{if(iniciada||c==='h')return;echados.add(c);lista=lista.filter(p=>p.cid!==c);red.enviar({t:'echado',cid:c});red.enviar({t:'lobby',lista});pinta()};
   // el que cerró la app sin salir deja de mandar 'unir' cada 2 s: a los 12 s se lo saca de la lista
   tFant=setInterval(()=>{if(iniciada||!red){clearInterval(tFant);return}const ahora=Date.now(),antes=lista.length;lista=lista.filter(p=>p.cid==='h'||!p.vis||ahora-p.vis<12000);if(lista.length!==antes){red.enviar({t:'lobby',lista});pinta()}},3000);
-  lobby(`<div style="color:#667">Código de tu sala</div><div class="cod" style="${cod.length>6?'font-size:38px;letter-spacing:5px':''}">${cod}</div><div style="color:#556">Pasale este código a tus rivales (hasta 4 jugadores)<br>⏳ Esperando que se unan…</div><div id="llista"></div><button class="btn" id="lstart" style="margin-top:12px" disabled>▶ Empezar partido</button><button class="btn" id="lwa" style="margin-top:12px;background:#1faa54">📲 Mandar por WhatsApp</button>`,cancel);$('lwa').onclick=()=>enviaWA(cod);$('lstart').onclick=start;pinta();
+  lobby(`<div style="color:#667">Código de tu sala</div><div class="cod" style="${cod.length>6?'font-size:38px;letter-spacing:5px':''}">${cod}</div><div style="color:#556">Pasale este código a tus rivales (hasta 4 jugadores)<br>⏳ Esperando que se unan…</div><div id="llista"></div>${barraChat()}<button class="btn" id="lstart" style="margin-top:12px" disabled>▶ Empezar partido</button><button class="btn" id="lwa" style="margin-top:12px;background:#1faa54">📲 Mandar por WhatsApp</button>`,cancel);$('lwa').onclick=()=>enviaWA(cod);$('lstart').onclick=start;ponBarraChat();pinta();
   red=NET.sala(cod,m=>{
+    if(m.t==='chat'){recibeChat(m);return}if(m.t==='voz'){recibeVoz(m);return}
     if(m.t==='hay'){red.enviar({t:'aqui'});return}
     if(m.t==='unir'){if(!m.cid||m.cid==='h'||!J.some(j=>j.id===m.pid))return;if(echados.has(m.cid)){red.enviar({t:'echado',cid:m.cid});return}
       if(iniciada){const v=V&&V.red===red?V:null;if(v&&v.lista.some((p,k)=>p.cid===m.cid&&!v.fuera.has(k)&&(!p.ses||p.ses===m.ses)))red.enviar({t:'start',ses:m.ses,seed:v.seed,lista:v.lista,pid:miId,dif:difK,tipo:tipo||'rapido',tor:v.tor,curso:cursoK});else red.enviar({t:'llena',cid:m.cid});return}
       const ya=lista.find(p=>p.cid===m.cid);if(ya){ya.vis=Date.now();ya.pid=m.pid;ya.ses=m.ses;ya.bo=m.bo;ya.bt=m.bt}else{const viejo=lista.some(p=>p.cid!=='h'&&!p.v);if(lista.length>=(pendTor||viejo||!m.v?2:4)){red.enviar({t:'llena',cid:m.cid});return}lista.push({pid:m.pid,cid:m.cid,v:m.v||0,vis:Date.now(),ses:m.ses,bo:m.bo,bt:m.bt})}
       red.enviar({t:'lobby',lista});pinta();if(pendTor)start()}
     else if(!iniciada&&m.t==='sal'){lista=lista.filter(p=>p.cid==='h'||p.cid!==m.cid);red.enviar({t:'lobby',lista});pinta()}
-    else if(V&&V.red===red)msgJuego(m)},e=>{if(e==='error'&&!iniciada)lobby('<div style="color:#d7263d;font-weight:700">No se pudo abrir la sala.</div>',cancel);if(e==='ok'&&V&&V.red===red){reconectado()}});}
+    else if(V&&V.red===red)msgJuego(m)},e=>{if(e==='error'&&!iniciada){salaFin();lobby('<div style="color:#d7263d;font-weight:700">No se pudo abrir la sala.</div>',cancel)}if(e==='ok'&&V&&V.red===red){reconectado()}});if(!iniciada)salaAbre({red,cid:'h',cod,lista});}
 // sala que creó este mismo celular en las últimas 24 h (para volver a abrirla como anfitrión si se cerró la app)
 function sondeaHost(cod,cb){let r,fin=false,to=setTimeout(()=>done(null),9000);const done=v=>{if(fin)return;fin=true;clearTimeout(to);try{r.cerrar()}catch(e){}cb(v)};
   r=NET.sala(cod,m=>{if(m&&m.t==='aqui')done(true)},e=>{if(e==='ok'&&!fin){r.enviar({t:'hay'});setTimeout(()=>{if(!fin)r.enviar({t:'hay'})},1200);clearTimeout(to);to=setTimeout(()=>done(false),3000)}});return()=>{fin=true;clearTimeout(to);try{r.cerrar()}catch(e){}}}
@@ -1131,17 +1163,18 @@ function salaMia(cod){const m=ls.g('salaMia',null);return m&&m.c===cod&&Date.now
 function unirseSala(cod,miId){
   // misma identificación siempre en este celular: si sale y vuelve a entrar no se duplica en la sala
   const cid=(()=>{let c=ls.g('cid',null);if(typeof c!=='string'||!/^[a-z0-9]{6,12}$/.test(c)){c=Math.random().toString(36).slice(2,10).padEnd(8,'0');ls.s('cid',c)}return c})(),ses=Math.random().toString(36).slice(2,10);/* ses: esta apertura del juego (con la partida empezada sólo se reconecta la misma) */let red,iniciada=false,t=null;
-  let tSin=null,tHost=null,anulado=false;const cancel=()=>{anulado=true;clearTimeout(tSin);clearTimeout(tHost);clearInterval(t);if(red){red.enviar({t:'sal',cid});setTimeout(()=>red.cerrar(),300)}pantallaOnline()};
-  lobby(`<div style="color:#667">Sala</div><div class="cod">${cod}</div><div style="color:#556">⏳ Esperando que el anfitrión empiece…<br><span style="font-size:12px">(el anfitrión tiene que haber creado la sala con este código)</span></div><div id="llista"></div><div id="sinhost" style="display:none;margin-top:12px;padding:10px;border-radius:12px;background:#fff6cf;color:#5a4a00;font-size:14px">Nadie tiene abierta esta sala ahora. Si la creaste vos y se te cerró el juego, abrila de nuevo desde acá.<button class="btn" id="soyhost" style="margin:10px 0 0">Soy el anfitrión: abrir la sala</button></div>`,cancel);
-  let hayHost=false;tSin=setTimeout(()=>{if(!anulado&&!hayHost&&!iniciada&&$('sinhost'))$('sinhost').style.display='block'},6000);
+  let tSin=null,tHost=null,anulado=false;const cancel=()=>{anulado=true;clearTimeout(tSin);clearTimeout(tHost);clearInterval(t);salaFin();if(red){red.enviar({t:'sal',cid});setTimeout(()=>red.cerrar(),300)}pantallaOnline()};
+  lobby(`<div style="color:#667">Sala</div><div class="cod">${cod}</div><div style="color:#556">⏳ Esperando que el anfitrión empiece…<br><span style="font-size:12px">(el anfitrión tiene que haber creado la sala con este código)</span></div><div id="llista"></div>${barraChat()}<div id="sinhost" style="display:none;margin-top:12px;padding:10px;border-radius:12px;background:#fff6cf;color:#5a4a00;font-size:14px">Nadie tiene abierta esta sala ahora. Si la creaste vos y se te cerró el juego, abrila de nuevo desde acá.<button class="btn" id="soyhost" style="margin:10px 0 0">Soy el anfitrión: abrir la sala</button></div>`,cancel);
+  ponBarraChat();let hayHost=false;tSin=setTimeout(()=>{if(!anulado&&!hayHost&&!iniciada&&$('sinhost'))$('sinhost').style.display='block'},6000);
   $('soyhost').onclick=()=>{if(anulado||hayHost)return;$('soyhost').disabled=true;sondeaHost(cod,hay=>{if(anulado||iniciada)return;if(hay===null){$('soyhost').disabled=false;$('soyhost').textContent='Sin conexión: reintentar';return}if(hay||hayHost){hayHost=true;if($('sinhost'))$('sinhost').innerHTML='El anfitrión está conectado: esperá a que empiece el partido.';return}
-    anulado=true;clearTimeout(tSin);clearInterval(t);if(red){red.enviar({t:'sal',cid});const r=red;setTimeout(()=>r.cerrar(),300)}const mia=salaMia(cod);tHost=setTimeout(()=>{if(mia)creaSala(miId,cod,mia.tipo);else tipoSala(miId,cod)},350)})};
+    anulado=true;clearTimeout(tSin);clearInterval(t);salaFin();if(red){red.enviar({t:'sal',cid});const r=red;setTimeout(()=>r.cerrar(),300)}const mia=salaMia(cod);tHost=setTimeout(()=>{if(mia)creaSala(miId,cod,mia.tipo);else tipoSala(miId,cod)},350)})};
   red=NET.sala(cod,m=>{
-    if(m.t==='echado'&&m.cid===cid&&!iniciada){anulado=true;clearTimeout(tSin);clearInterval(t);red.cerrar();lobby('<div style="color:#d7263d;font-weight:700">El anfitrión te sacó de la sala</div>',()=>pantallaOnline());return}
-    if(m.t==='llena'&&m.cid===cid&&!iniciada){anulado=true;clearTimeout(tSin);clearInterval(t);red.cerrar();const ej=enJuego(cod);if(ej){volverPartida(ej);return}lobby('<div style="color:#d7263d;font-weight:700">La sala ya empezó o está llena</div>',()=>pantallaOnline());return}
-    if(m.t==='lobby'&&!iniciada&&!anulado){hayHost=true;if($('sinhost'))$('sinhost').style.display='none';if(Array.isArray(m.lista)&&$('llista'))$('llista').innerHTML=listaLobby(m.lista);return}
+    if(m.t==='chat'){recibeChat(m);return}if(m.t==='voz'){recibeVoz(m);return}
+    if(m.t==='echado'&&m.cid===cid&&!iniciada){salaFin();anulado=true;clearTimeout(tSin);clearInterval(t);red.cerrar();lobby('<div style="color:#d7263d;font-weight:700">El anfitrión te sacó de la sala</div>',()=>pantallaOnline());return}
+    if(m.t==='llena'&&m.cid===cid&&!iniciada){salaFin();anulado=true;clearTimeout(tSin);clearInterval(t);red.cerrar();const ej=enJuego(cod);if(ej){volverPartida(ej);return}lobby('<div style="color:#d7263d;font-weight:700">La sala ya empezó o está llena</div>',()=>pantallaOnline());return}
+    if(m.t==='lobby'&&!iniciada&&!anulado){hayHost=true;if($('sinhost'))$('sinhost').style.display='none';if(Array.isArray(m.lista)){if(LB&&LB.red===red)salaLista(m.lista);if($('llista'))$('llista').innerHTML=listaLobby(m.lista)}return}
     if(m.t==='start'&&!iniciada&&!anulado&&(!m.ses||m.ses===ses)){clearTimeout(tSin);const lista=m.lista||[{pid:m.pid,cid:'h'},{pid:miId,cid}],yo=lista.findIndex(p=>p.cid===cid);if(yo<0||lista.length<2||lista.length>4||(lista[yo].ses&&lista[yo].ses!==ses))return;iniciada=true;clearInterval(t);const dp=difK;if(m.dif&&m.dif!==difK)difK=m.dif;const modo=m.tipo==='real'?'onreal':'online';pendTor=m.tor||null;if(m.curso&&!(m.tor&&m.tor.k))setCurso(m.curso);empezarVs({modo,p:lista.map(p=>p.pid),lista,yo,miId,rivalId:m.pid,seed:m.seed,red,host:false,cid,difPrev:dp,tor:m.tor||null,cod})}
-    else if(V&&V.red===red)msgJuego(m)},e=>{if(e==='ok'&&!iniciada&&!anulado){const env=()=>red.enviar({t:'unir',pid:miId,cid,ses,v:2,bo:bolaK,bt:botaK});env();clearInterval(t);t=setInterval(env,2000)}else if(e==='ok'&&V&&V.red===red){reconectado()}})}
+    else if(V&&V.red===red)msgJuego(m)},e=>{if(e==='ok'&&!iniciada&&!anulado){const env=()=>red.enviar({t:'unir',pid:miId,cid,ses,v:2,bo:bolaK,bt:botaK});env();clearInterval(t);t=setInterval(env,2000)}else if(e==='ok'&&V&&V.red===red){reconectado()}else if(e==='error'&&!iniciada&&!anulado){anulado=true;clearTimeout(tSin);clearInterval(t);salaFin();red.cerrar();lobby('<div style="color:#d7263d;font-weight:700">No se pudo entrar a la sala.</div>',()=>pantallaOnline())}});salaAbre({red,cid,cod,lista:[]})}
 // ---- volver a una partida online: el celular recuerda en qué sala estaba; cualquiera que siga jugando le manda la foto de la partida
 let restaurando=false;
 const EJ_MAX=3*3600e3;
@@ -1220,12 +1253,116 @@ function msgJuego(m){if(m.t==='hay'||m.t==='aqui')return;
   if(m.t==='ausente'){marcaAus(m.k,m.h);return}
   V.ult=Date.now();if(V.sinSenal){V.sinSenal=false;panelRival()}
   const k=m.k==null?rivalK():m.k;
+  if(m.t==='chat'){recibeChat(m);return}if(m.t==='voz'){recibeVoz(m);return}if(m.t==='ping'&&Number.isInteger(m.k))vozPing(m.k,m.vz);
   if(m.t==='piel'){if(Number.isInteger(k)&&k>=0&&k<V.n&&k!==V.yo&&V.lista[k]){V.lista[k].bo=m.bo;V.lista[k].bt=m.bt;aplicaBota(AVS[k])}return}
   if(m.t==='prog'&&!V.real)rvPon(m.h,{g:m.g,x:m.x,y:m.y,d:m.d,hecho:!!m.hecho},k);
   else if(m.t==='tiro'&&V.real&&Number.isInteger(k)&&k>=0&&k<V.n&&!V.fuera.has(k)){const key=m.h+'-'+k+'-'+m.g;if(!V.vistos.has(key)&&!V.cola.some(q=>q.h===m.h&&q.k===k&&q.g===m.g))V.cola.push({...m,k})}
-  else if(m.t==='sal'){const q=m.cid?V.lista.findIndex(p=>p.cid===m.cid):k;saleVs(q)}
+  else if(m.t==='sal'){const q=m.cid?V.lista.findIndex(p=>p.cid===m.cid):k;vozSale(m.cid||(V.lista[q]&&V.lista[q].cid));saleVs(q)}
   else if(m.t==='pideRev'&&V.host&&(!jugando||V.resuelto===NHJ-1))iniciaRev(nuevaSemilla());
   else if(m.t==='rev'&&!V.host&&m.seed!==V.seed&&(!jugando||V.resuelto===NHJ-1))iniciaRev(m.seed,m.lista||V.lista)}
+// ---------- chat de la partida online: escrito y de voz ----------
+// Texto: viaja por la misma sala de Supabase ({t:'chat'}). Voz: WebRTC entre celulares (malla, hasta 4), y la sala sólo pasa la señalización ({t:'voz'}).
+// El campo de texto NUNCA se enfoca solo: el teclado aparece recién cuando el jugador toca el campo. Las frases rápidas se mandan sin teclado.
+const BUB='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/></svg>';
+const CH={cod:null,ms:[],nl:0,ab:false,ult:0},FRASES=['¡Golazo!','¡Qué tiro!','Uh, casi','Te toca','Jajaja','Mala suerte','Buen partido','¿Revancha?'];
+const VZ={tok:0,avis:new Set(),on:false,pide:false,st:null,red:null,ses:'',pc:{},en:new Set(),mudo:false,med:null,hab:new Set()};
+const ICE=[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']},{urls:'stun:stun.cloudflare.com:3478'}];
+// contexto de la sala: en la partida sale de V; en la sala de espera, de LB (lo fijan creaSala/unirseSala)
+let LB=null;
+const sx=()=>V&&V.red?{red:V.red,cid:V.cid,cod:V.cod,lista:V.lista}:LB,miCid=()=>{const c=sx();return c?c.cid:''};
+const kDeCid=cid=>{const c=sx();return c&&typeof cid==='string'?c.lista.findIndex(p=>p.cid===cid):-1},jugK=k=>{const c=sx(),p=c&&c.lista[k];return p?J.find(j=>j.id===p.pid)||null:null};
+const nomK=k=>{const j=jugK(k);return j?nom1(j):'Alguien'},yoK=()=>kDeCid(miCid());
+function salaAbre(o){LB=o;chatSala()}
+function salaLista(l){if(!LB||!Array.isArray(l))return;LB.lista=l.filter(p=>p&&typeof p.cid==='string');const esta=kDeCid(LB.cid)>=0;if(esta)LB.esta=true;else if(LB.esta&&(VZ.on||VZ.pide))vozOff(false);vzPoda()}
+// la voz sólo con los que siguen en la lista (al salir alguien, o si se perdió un aviso al pasar de la sala al partido)
+function vzPoda(){const x=sx();if(!x)return;[...VZ.en,...Object.keys(VZ.pc)].forEach(c=>{if(c!==x.cid&&kDeCid(c)<0){VZ.en.delete(c);vzCierra(c)}});pintaVoz()}
+function salaFin(){if(!LB)return;vozOff();chatAbre(false);LB=null;chatSala()}
+function barraChat(){return `<div class="lch"><button type="button" class="lchat">${BUB}Chat<span class="nb"></span></button><button type="button" class="lvoz"></button></div>`}
+function ponBarraChat(){document.querySelectorAll('.lchat').forEach(b=>b.onclick=()=>chatAbre());document.querySelectorAll('.lvoz').forEach(b=>b.onclick=()=>{if(VZ.on)vozOff();else vozOn()});pintaBadge();pintaVoz()}
+setInterval(()=>{if(!(V&&V.red)&&LB&&VZ.on)vzMando({a:'est'})},5000);
+function chatSala(){if(V&&V.red&&LB){LB=null;chatAbre(false)}vzPoda();const x=sx(),c=x&&x.cod||'';if(CH.cod!==c){CH.cod=c;CH.ms=[];CH.nl=0;pintaChat();pintaBadge()}document.body.classList.toggle('red',!!(V&&V.red));document.body.classList.toggle('sala',!!LB&&!(V&&V.red));pintaVoz()}
+function chatAbre(si){CH.ab=si==null?!CH.ab:si;$('chat').classList.toggle('on',CH.ab);$('bchat').classList.toggle('on',CH.ab);
+  if(CH.ab){CH.nl=0;$('chtoast').innerHTML='';pintaChat();const a=document.activeElement;if(a&&a.blur&&a!==document.body)a.blur()}else{$('chin').blur()}pintaBadge()}
+function pintaBadge(){document.querySelectorAll('#bchat .nb,.lchat .nb').forEach(b=>{b.textContent=CH.nl>9?'9+':CH.nl;b.classList.toggle('on',CH.nl>0)})}
+function lineaChat(m){if(m.sis)return `<div class="cs">${esc(m.tx)}</div>`;return `<div class="cm${m.yo?' yo':''}"><b>${m.b?m.b+' ':''}${esc(m.yo?'Vos':m.n)}</b>${esc(m.tx)}</div>`}
+function pintaChat(){const l=$('chl');if(!l)return;l.innerHTML=CH.ms.length?CH.ms.map(lineaChat).join(''):'<div class="cs">Todavía no hay mensajes. Mandá una frase rápida o escribí.</div>';l.scrollTop=l.scrollHeight}
+function chatPush(m){CH.ms.push(m);if(CH.ms.length>80)CH.ms.shift();if(CH.ab)pintaChat()}
+function chatSis(tx){chatPush({sis:true,tx})}
+function chToast(html){const t=$('chtoast'),d=document.createElement('div');d.innerHTML=html;t.appendChild(d);while(t.children.length>3)t.firstChild.remove();setTimeout(()=>d.remove(),5000)}
+function mandaChat(tx){tx=String(tx||'').replace(/\s+/g,' ').trim().slice(0,140);const x=sx(),yo=yoK();if(!tx||!x||yo<0)return false;const ahora=Date.now();if(ahora-CH.ult<600)return false;CH.ult=ahora;
+  x.red.enviar({t:'chat',k:yo,cid:x.cid,tx});chatPush({yo:true,b:(jugK(yo)||{}).bandera,tx});return true}
+function recibeChat(m){if(typeof m.tx!=='string')return;const k=kDeCid(m.cid);if(k<0||m.cid===miCid())return;
+  const tx=m.tx.replace(/\s+/g,' ').trim().slice(0,140);if(!tx)return;const n=nomK(k);chatPush({n,b:(jugK(k)||{}).bandera,tx});
+  if(!CH.ab){CH.nl++;pintaBadge();chToast(`<b>${esc(n)}</b> ${esc(tx)}`)}
+  if(sonido)tono(880,.09,'sine',.07,1180)}
+// --- voz ---
+const vzMando=o=>{const x=sx();if(x)x.red.enviar({t:'voz',de:x.cid,k:yoK(),s:VZ.ses,...o})};
+function pintaVoz(){const b=$('bvoz');if(!b)return;b.classList.toggle('on',VZ.on);b.classList.toggle('con',VZ.pide);b.classList.toggle('mudo',VZ.on&&VZ.mudo);b.classList.toggle('hab',VZ.hab.size>0);
+  b.innerHTML=icoVoz(VZ.on&&!VZ.mudo);b.title=b.ariaLabel=VZ.on?'Salir del chat de voz':'Entrar al chat de voz';
+  document.querySelectorAll('.lvoz').forEach(l=>{l.classList.toggle('on',VZ.on);l.disabled=VZ.pide;l.innerHTML=icoVoz(VZ.on&&!VZ.mudo)+(VZ.pide?'Abriendo micro…':VZ.on?'Salir de la voz':'Entrar a la voz')});
+  const z=$('chvz');if(!z)return;const otros=[...VZ.en].filter(c=>c!==miCid()&&kDeCid(c)>=0);
+  if(!VZ.on){z.innerHTML=(otros.length?`En la voz: ${otros.map(c=>esc(nomK(kDeCid(c)))).join(', ')}. `:'')+`<button type="button" id="chvzb">${icoVoz(true)}Entrar a la voz</button>`}
+  else{const est=c=>{const p=VZ.pc[c],s=p?p.pc.connectionState:'new';return VZ.hab.has(c)?' hab':s==='connected'?'':s==='failed'?' mal':' esp'};
+    z.innerHTML=`<span class="vy${VZ.hab.has('yo')&&!VZ.mudo?' hab':''}">Vos${VZ.mudo?' (silenciado)':''}</span>`+otros.map(c=>`<span class="${est(c).trim()}">${esc(nomK(kDeCid(c)))}${est(c)===' mal'?' · sin conexión':est(c)===' esp'?' · conectando':''}</span>`).join('')+(otros.length?'':'<span class="esp">Nadie más todavía</span>')+`<button type="button" id="chvzb">${VZ.mudo?'Activar micro':'Silenciar micro'}</button>`}
+  $('chvzb').onclick=()=>{if(!VZ.on)vozOn();else{VZ.mudo=!VZ.mudo;VZ.st&&VZ.st.getAudioTracks().forEach(t=>t.enabled=!VZ.mudo);pintaVoz()}}}
+function icoVoz(on){return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/>${on?'':'<path d="M4 4l16 16"/>'}</svg>`}
+function sesionAudio(t){try{if(navigator.audioSession)navigator.audioSession.type=t}catch(e){}}
+async function vozOn(){if(VZ.on||VZ.pide||!sx()||yoK()<0)return;
+  if(!window.RTCPeerConnection||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){aviso('Este navegador no permite el chat de voz',2200);return}
+  const tok=++VZ.tok,red=sx().red;VZ.pide=true;pintaVoz();sesionAudio('play-and-record');let st;
+  try{st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false})}
+  catch(e){if(tok!==VZ.tok)return;VZ.pide=false;sesionAudio('playback');pintaVoz();aviso(e&&e.name==='NotAllowedError'?'Sin permiso para el micrófono<div class="sub">Permitilo en los ajustes del navegador para este sitio</div>':'No se pudo abrir el micrófono',2800);return}
+  if(tok!==VZ.tok||!sx()||sx().red!==red||yoK()<0){st.getTracks().forEach(t=>t.stop());if(tok===VZ.tok){VZ.pide=false;sesionAudio('playback');pintaVoz()}return}VZ.pide=false;
+  Object.assign(VZ,{on:true,st,red,ses:Math.random().toString(36).slice(2,10),mudo:false});VZ.en.add(miCid());ac();vzMedidor();
+  vzMando({a:'hola'});chatSis('Entraste al chat de voz');pintaVoz()}
+function vozOff(avisa){VZ.tok++;if(VZ.pide){VZ.pide=false;sesionAudio('playback')}if(!VZ.on){VZ.en.clear();VZ.hab.clear();pintaVoz();return}if(avisa!==false)try{vzMando({a:'chau'})}catch(e){}
+  Object.keys(VZ.pc).forEach(vzCierra);VZ.st&&VZ.st.getTracks().forEach(t=>t.stop());clearInterval(VZ.med);
+  Object.assign(VZ,{on:false,st:null,red:null,med:null,mudo:false});VZ.en.clear();VZ.avis.clear();VZ.hab.clear();VZ.yoAn=null;sesionAudio('playback');pintaVoz()}
+function vzCierra(cid){const p=VZ.pc[cid];if(!p)return;delete VZ.pc[cid];VZ.hab.delete(cid);try{p.pc.close()}catch(e){}if(p.au){p.au.srcObject=null;p.au.remove()}try{p.src&&p.src.disconnect()}catch(e){}pintaVoz()}
+function vzPc(cid,rs){vzCierra(cid);const pc=new RTCPeerConnection({iceServers:ICE}),p=VZ.pc[cid]={pc,cid,rs,cola:[],au:null,an:null,src:null,reint:0,ts:Date.now(),id:Math.random().toString(36).slice(2,9),ri:null};
+  VZ.st.getTracks().forEach(t=>pc.addTrack(t,VZ.st));
+  pc.onicecandidate=e=>{if(e.candidate&&VZ.pc[cid]===p)vzMando({a:'ice',para:cid,c:e.candidate.toJSON()})};
+  pc.ontrack=e=>{const ms=e.streams[0]||new MediaStream([e.track]);if(!p.au){p.au=document.createElement('audio');p.au.autoplay=true;p.au.setAttribute('playsinline','');p.au.style.display='none';document.body.appendChild(p.au)}
+    p.au.srcObject=ms;p.au.play().catch(()=>{});try{const a=ac();if(a&&!p.an){p.src=a.createMediaStreamSource(ms);p.an=a.createAnalyser();p.an.fftSize=256;p.src.connect(p.an)}}catch(e){}};
+  pc.onconnectionstatechange=()=>{if(VZ.pc[cid]!==p)return;const s=pc.connectionState;p.ts=Date.now();if(s==='connected'&&VZ.avis.has(cid)){VZ.avis.delete(cid);chatSis(`Volvió la voz con ${nomK(kDeCid(cid))}`)}
+    if(s==='failed'&&miCid()<cid&&p.reint<1){p.reint++;vzOferta(p,true)}
+    // si a los 12 s sigue sin conectar (con los reintentos de por medio), se avisa una sola vez
+    if(s==='failed'&&!VZ.avis.has(cid))setTimeout(()=>{const q=VZ.pc[cid];if(VZ.on&&!VZ.avis.has(cid)&&(!q||q.pc.connectionState!=='connected')){VZ.avis.add(cid);chatSis(`No se pudo conectar la voz con ${nomK(kDeCid(cid))} (la red de alguno de los dos no lo permite)`)}},12000)
+    pintaVoz()};
+  return p}
+// conexión viva: conectada, o negociando/reconectando hace menos de 15 s; si no, el ping o un 'hola' la rehacen de cero
+const vzViva=p=>{const s=p.pc.connectionState;return s==='connected'||(s!=='failed'&&s!=='closed'&&Date.now()-p.ts<15000)};
+async function vzOferta(p,ice){try{const o=await p.pc.createOffer(ice?{iceRestart:true}:{});await p.pc.setLocalDescription(o);vzMando({a:'of',para:p.cid,sdp:p.pc.localDescription.sdp,rs:p.rs,pi:p.id})}catch(e){}}
+async function vzFlushIce(p){const c=p.cola;p.cola=[];for(const x of c)try{await p.pc.addIceCandidate(x)}catch(e){}}
+function vzMedidor(){clearInterval(VZ.med);const buf=new Uint8Array(256),nivel=an=>{an.getByteTimeDomainData(buf);let s=0;for(let i=0;i<buf.length;i++){const v=(buf[i]-128)/128;s+=v*v}return Math.sqrt(s/buf.length)};
+  try{const a=ac();if(a&&VZ.st&&!VZ.yoAn){const s=a.createMediaStreamSource(VZ.st);VZ.yoAn=a.createAnalyser();VZ.yoAn.fftSize=256;s.connect(VZ.yoAn)}}catch(e){}
+  VZ.med=setInterval(()=>{if(!VZ.on)return;const antes=[...VZ.hab].sort().join();VZ.hab.clear();
+    Object.values(VZ.pc).forEach(p=>{if(p.an&&nivel(p.an)>.035)VZ.hab.add(p.cid)});if(VZ.yoAn&&!VZ.mudo&&nivel(VZ.yoAn)>.035)VZ.hab.add('yo');
+    if([...VZ.hab].sort().join()!==antes)pintaVoz()},180)}
+async function recibeVoz(m){const de=m.de,x=sx();if(typeof de!=='string'||!x||de===x.cid||kDeCid(de)<0)return;if(m.para&&m.para!==x.cid)return;
+  if(m.a==='est'){vozEst(de,typeof m.s==='string'?m.s:0);return}
+  if(m.a==='chau'){VZ.en.delete(de);vzCierra(de);if(VZ.on)chatSis(`${nomK(kDeCid(de))} salió del chat de voz`);pintaVoz();return}
+  if(m.a==='hola'){const nuevo=!VZ.en.has(de);VZ.en.add(de);
+    if(!VZ.on){if(nuevo&&!m.r){chatSis(`${nomK(kDeCid(de))} entró al chat de voz`);if(!CH.ab)chToast(`<b>${esc(nomK(kDeCid(de)))}</b> entró al chat de voz. Tocá el micrófono para sumarte`)}pintaVoz();return}
+    if(nuevo&&!m.r)chatSis(`${nomK(kDeCid(de))} entró al chat de voz`);
+    const p=VZ.pc[de];if(p&&p.rs===m.s&&vzViva(p)){pintaVoz();return}
+    if(x.cid<de)vzOferta(vzPc(de,m.s));else if(!m.r)vzMando({a:'hola',para:de,r:1});pintaVoz();return}
+  if(!VZ.on||typeof m.sdp!=='string'&&m.a!=='ice')return;
+  if(m.a==='of'){VZ.en.add(de);let p=VZ.pc[de];if(!p||p.rs!==m.s||p.ri!==m.pi){p=vzPc(de,m.s);p.ri=m.pi}
+    try{await p.pc.setRemoteDescription({type:'offer',sdp:m.sdp});await vzFlushIce(p);const r=await p.pc.createAnswer();await p.pc.setLocalDescription(r);vzMando({a:'an',para:de,sdp:p.pc.localDescription.sdp})}catch(e){}pintaVoz();return}
+  if(m.a==='an'){const p=VZ.pc[de];if(!p||p.pc.signalingState!=='have-local-offer')return;try{await p.pc.setRemoteDescription({type:'answer',sdp:m.sdp});await vzFlushIce(p)}catch(e){}return}
+  if(m.a==='ice'&&m.c){const p=VZ.pc[de];if(!p)return;if(!p.pc.remoteDescription){p.cola.push(m.c);return}try{await p.pc.addIceCandidate(m.c)}catch(e){}}}
+// el ping de cada 5 s dice si el jugador está en la voz: así el que entra tarde sabe quién está y se limpian conexiones viejas
+function vozPing(k,vz){const c=V&&V.lista[k]&&V.lista[k].cid;if(c)vozEst(c,vz)}
+function vozEst(c,vz){if(!c||c===miCid())return;if(vz){if(!VZ.en.has(c)){VZ.en.add(c);pintaVoz()}
+    if(VZ.on&&typeof vz==='string'&&(!VZ.pc[c]||!vzViva(VZ.pc[c]))){if(miCid()<c)vzOferta(vzPc(c,vz));else vzMando({a:'hola',para:c,r:1})}}else if(VZ.en.has(c)){VZ.en.delete(c);vzCierra(c);pintaVoz()}}
+function vozSale(cid){if(typeof cid!=='string')return;VZ.en.delete(cid);vzCierra(cid);pintaVoz()}
+$('bchat').onclick=()=>chatAbre();$('chx').onclick=()=>chatAbre(false);$('bvoz').onclick=()=>{if(VZ.on)vozOff();else vozOn()};
+$('chr').innerHTML=FRASES.map(f=>`<button type="button">${esc(f)}</button>`).join('');$('chr').onclick=e=>{const b=e.target.closest('button');if(b)mandaChat(b.textContent)};
+$('chf').onsubmit=e=>{e.preventDefault();const i=$('chin');if(mandaChat(i.value))i.value=''};
+// con el teclado abierto (iPhone) el panel sube para que el campo quede a la vista
+pintaVoz();pintaChat();
+if(window.visualViewport){const vv=visualViewport,f=()=>{const d=Math.max(0,innerHeight-vv.height-vv.offsetTop);$('chat').style.setProperty('--kb',d+'px')};vv.addEventListener('resize',f);vv.addEventListener('scroll',f)}
 // ---------- entrada ----------
 const cvs=$('c3');
 cvs.addEventListener('pointerdown',e=>{if(estado!=='aim'||!esMiTurno())return;cvs.setPointerCapture(e.pointerId);drag={x0:e.clientX,y0:e.clientY,x:e.clientX,y:e.clientY,t0:aimT};ac()});
