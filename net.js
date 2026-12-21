@@ -17,7 +17,7 @@ function sala(codigo,onMsg,onEstado){
   }
   function enviar(p){if(!listo){cola.push(p);if(cola.length>40)cola.shift();return}send({topic,event:'broadcast',payload:{type:'broadcast',event:'m',payload:p},ref:String(++ref)})}
   abrir();
-  return {enviar,cerrar(){cerrada=true;clearInterval(hb);try{ws.close()}catch(e){}}};
+  return {enviar,get ok(){return listo},cerrar(){cerrada=true;clearInterval(hb);try{ws.close()}catch(e){}}};
 }
 const API={sala,codigoNuevo(){const L='ABCDEFGHJKMNPQRSTUVWXYZ';let c='';for(let i=0;i<4;i++)c+=L[Math.floor(Math.random()*L.length)];return c}};
 if(typeof module!=='undefined'&&module.exports){global.WebSocket=global.WebSocket||require('ws');module.exports=API}else root.NET=API;
