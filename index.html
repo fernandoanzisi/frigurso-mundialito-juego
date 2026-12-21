@@ -150,7 +150,13 @@ function setCurso(k,guarda){if(!NAVARRO.CURSOS[k])k='clasica';cursoK=k;NAVARRO.p
 setCurso(ls.g('curso','clasica'));
 const mejKey=()=>cursoK==='clasica'?'mejor9':'mejor9_'+cursoK;
 // ---------- sonido ----------
-let AC,sonido=ls.g('snd',true),lluviaNodo=null;const ac=()=>{if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)();cargaVoz();preparaAplauso();cargaRF()}catch(e){}}return AC};
+let AC,sonido=ls.g('snd',true),lluviaNodo=null;const ac=()=>{if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)();cargaVoz();preparaAplauso();cargaRF()}catch(e){}}despierta();return AC};
+// el audio queda en pausa si se creó antes de un toque (entrar por el link de WhatsApp) o al volver de otra app (iOS):
+// cada toque lo reactiva. En iPhone, 'playback' hace que suene aunque esté la llave de silencio (Safari 17+).
+try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+function despierta(){if(!AC||AC.state==='running')return;try{AC.resume();const b=AC.createBuffer(1,1,22050),s=AC.createBufferSource();s.buffer=b;s.connect(AC.destination);s.start(0)}catch(e){}}
+['pointerdown','touchend','keydown'].forEach(ev=>addEventListener(ev,()=>{if(AC)despierta();else ac()},{capture:true,passive:true}));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)despierta()});
 function tono(f,d,tipo,vol,f2){if(!sonido)return;const a=ac();if(!a)return;const o=a.createOscillator(),g=a.createGain();o.type=tipo||'sine';o.frequency.setValueAtTime(f,a.currentTime);if(f2)o.frequency.exponentialRampToValueAtTime(f2,a.currentTime+d);g.gain.setValueAtTime(vol||.2,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+d);o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+d)}
 const SND={patada:()=>tono(170,.14,'triangle',.45,55),agua:()=>tono(520,.3,'sine',.25,110),hoyo:()=>{tono(660,.15,'sine',.3);setTimeout(()=>tono(880,.3,'sine',.3),120)},bien:()=>[523,659,784,1047].forEach((f,i)=>setTimeout(()=>tono(f,.25,'triangle',.25),i*110)),toc:()=>tono(280,.05,'square',.04,140),abucheo:()=>{multitud(1.6,.16,380,.18);[330,300,262,220].forEach((f,i)=>setTimeout(()=>tono(f,.28,'sawtooth',.05,f*.8),i*190))},vitoreo:()=>{multitud(2.4,.22,900,.45);aplauso(4.5,.55);setTimeout(canto,700);[392,523,659,784].forEach((f,i)=>setTimeout(()=>tono(f,.2,'triangle',.12),i*90))},palo:()=>{tono(900,.12,'triangle',.3,500);tono(300,.2,'sine',.2,150)}};
 // ---------- sonidos de rocco-footgolf ----------
