@@ -603,9 +603,16 @@ const pdots=new THREE.Points(pg,new THREE.PointsMaterial({size:.34,map:disco,alp
 function brota(x,y,z,vx,vy,vz,life,col){const i=pidx++%NP;ppos.set([x,y,z],i*3);pvel.set([vx,vy,vz],i*3);const c=new THREE.Color(col);pcol.set([c.r,c.g,c.b],i*3);plife[i]=life}
 function actParticulas(dt){for(let i=0;i<NP;i++){if(plife[i]<=0){ppos[i*3+1]=-999;continue}plife[i]-=dt;pvel[i*3+1]-=9*dt;ppos[i*3]+=pvel[i*3]*dt;ppos[i*3+1]+=pvel[i*3+1]*dt;ppos[i*3+2]+=pvel[i*3+2]*dt}pg.attributes.position.needsUpdate=true;pg.attributes.color.needsUpdate=true}
 const NT=36,tpos=new Float32Array(NT*3),tcol=new Float32Array(NT*3),tg2=new THREE.BufferGeometry();tg2.setAttribute('position',new THREE.BufferAttribute(tpos,3));tg2.setAttribute('color',new THREE.BufferAttribute(tcol,3));
-const estelaP=new THREE.Points(tg2,new THREE.PointsMaterial({size:.13,map:disco,vertexColors:true,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));estelaP.frustumCulled=false;scene.add(estelaP);const estela=[];
+const estelaP=new THREE.Points(tg2,new THREE.PointsMaterial({size:.11,map:disco,vertexColors:true,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));estelaP.frustumCulled=false;scene.add(estelaP);const estela=[];
 function actEstela(on,p){if(on&&p)estela.push(p.clone());while(estela.length>NT||(!on&&estela.length))estela.shift?estela.shift():0;if(!on&&estela.length>NT)estela.length=0;
-  for(let i=0;i<NT;i++){const e=estela[estela.length-1-i];if(e){tpos.set([e.x,e.y,e.z],i*3);const f=1-i/NT;tcol.set([f*.9,f*.9,f*.9],i*3)}else{tpos.set([0,-999,0],i*3);tcol.set([0,0,0],i*3)}}tg2.attributes.position.needsUpdate=true;tg2.attributes.color.needsUpdate=true}
+  // la estela arranca detrás de la pelota y se enciende de a poco: pegada a la pelota, el punto más brillante le hacía
+  // una cola blanca y pelota+cola se veían como una pelota ovalada de rugby (rocco-footgolf la aclara cerca de la pelota)
+  // el corte se mide EN PANTALLA: con la cámara detrás, puntos lejanos en 3D se ven pegados a la pelota
+  const ult=estela[estela.length-1],hy=innerHeight/2/Math.tan(cam.fov*Math.PI/360);let u=null,rp=0;
+  if(ult){u=ult.clone().project(cam);rp=RB*.7*hy/Math.max(.5,cam.position.distanceTo(ult))}
+  const gap=Math.max(16,rp*3.2),pe=new V3();
+  for(let i=0;i<NT;i++){const e=estela[estela.length-1-i];let d=0;if(e&&u){pe.copy(e).project(cam);d=Math.hypot((pe.x-u.x)*innerWidth/2,(pe.y-u.y)*innerHeight/2)}
+    if(e&&d>gap){tpos.set([e.x,e.y,e.z],i*3);const f=(1-i/NT)*Math.min(1,(d-gap)/(gap*1.5))*.8;tcol.set([f,f*.95,f*.78],i*3)}else{tpos.set([0,-999,0],i*3);tcol.set([0,0,0],i*3)}}tg2.attributes.position.needsUpdate=true;tg2.attributes.color.needsUpdate=true}
 const NR=1500,rpos=new Float32Array(NR*6),rg=new THREE.BufferGeometry();rg.setAttribute('position',new THREE.BufferAttribute(rpos,3));
 const rainL=new THREE.LineSegments(rg,new THREE.LineBasicMaterial({color:0xcfe0f5,transparent:true,opacity:.5}));rainL.frustumCulled=false;rainL.visible=false;scene.add(rainL);
 const rbase=[];for(let i=0;i<NR;i++)rbase.push([(Math.random()-.5)*50,Math.random()*28,(Math.random()-.5)*50]);
