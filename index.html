@@ -461,9 +461,8 @@ function prepGio(g,SU){
     const d=pie.v.clone().normalize(),bl=en(pie.n,tc).addScaledVector(d,.1);bl.y=0;
     const alpha=Math.PI-Math.atan2(d.x,d.z);K[k]={tc,alpha,woff:bl.clone().applyAxisAngle(new V3(0,1,0),alpha).negate()};
     // esperando el tiro se para donde arranca el clip: listo para patear. Body.position está en el espacio de Root,
-    // girado 180° en Y: (x,z) del modelo = (-x,-z). lat = de qué lado de la línea de tiro queda (+ = derecha), para la cámara
+    // girado 180° en Y: (x,z) del modelo = (-x,-z)
     const e=new V3(-r0[0],0,-r0[2]);clips['Espera'+k]=fija(A.Idle,'Espera'+k,-e.x,-e.z);
-    K[k].lat=e.clone().sub(bl).applyAxisAngle(new V3(0,1,0),alpha).x;
     ac.stop()}
   mx.stopAllAction();
   return {scene:g.scene,SU,clips,K}}
@@ -481,7 +480,6 @@ function actGio(dt){AVS.forEach((P,i)=>{const g=P.gio;if(!g)return;const on=P.es
   else if(yo&&estado==='aim'&&!reac&&!celeb&&(!V||!V.real||V.cur===V.yo||V.yo<0)){
     // esperando el tiro: se para donde arranca la animación que va a usar
     tk=tipoGio(superficie(h,bolaP.x,bolaP.y),alto?1:0,1);if(!g.B.K[tk])tk='Remate';m='Espera'+tk}
-  g.esp=m.startsWith('Espera')?tk:null;
   if(m!==g.cur){const n=g.ac[m];n.reset().play();if(g.cur&&g.ac[g.cur]!==n)g.ac[g.cur].crossFadeTo(n,g.B.K[m]?.2:.3,false);g.cur=m}
   if(tk&&kick){const a=g.ac[tk];a.time=Math.max(0,Math.min(a.getClip().duration-.001,g.B.K[tk].tc+(kick.t-T_HIT)))}
   if(tk){const k=g.B.K[tk],b=kick?kick.b0:posBola(),f=fwd(kick?kick.aim:aimT);g.w.position.set(b.x,heightAt(b.x,-b.z),b.z);g.w.rotation.y=Math.atan2(-f.x,-f.z);
@@ -1148,18 +1146,28 @@ function posePlayer(t,dt){
   PJ.head.rotation.y=hy;
   if(popT<1){popT=Math.min(1,popT+dt*3.2);PJ.G.scale.setScalar(.3+.7*(1-Math.pow(1-popT,3)))}
 }
+// dónde está el jugador que patea: con Gio (modelo 3D) es su cuerpo animado, no el muñeco oculto
+const _jp=new V3();function jugPos(){const g=PJ.gio;if(PJ.esGio&&g&&g.w.visible){const bd=g.w.getObjectByName('Body');if(bd){bd.getWorldPosition(_jp);_jp.y=g.w.position.y;return _jp.clone()}}return PJ.G.position.clone()}
 function camaras(dt){
   const b=posBola();let tp,tl,k=4;
   if(estado==='intro'){const T=Math.min(1,introT/3.2),e=T*T*(3-2*T),hp=wp(h.hoyo[0],h.hoyo[1],0),tee=wp(h.linea[0][0],h.linea[0][1],0),f0=fwd(Math.atan2(h.hoyo[1]-bolaP.y,h.hoyo[0]-bolaP.x));
     const mid=hp.clone().lerp(tee,e),alt=60*(1-e)*(1-e)+8;tp=mid.clone().addScaledVector(f0,-(14+70*(1-e)*(1-e))).add(new V3(0,alt+4,0)).addScaledVector(new V3(-f0.z,0,f0.x),8*(1-e));tl=mid.clone().addScaledVector(f0,14*(1-e)).add(new V3(0,1,0));k=6}
   else if(estado==='aim'){const f=fwd(aimT),rr=new V3(-f.z,0,f.x),dd=dist(),corto=dd<14;
-    const dback=corto?4.3:6.8,hh=corto?1.7:2.5+Math.min(3.2,dd/48);// si Gio (modelo 3D) espera del mismo lado que la cámara, la cámara pasa al otro lado para no mirar a través de él
-    let lado=corto?.6:1.15;const gk=PJ.esGio&&PJ.gio&&PJ.gio.esp&&PJ.gio.B.K[PJ.gio.esp];if(gk&&gk.lat*lado>0)lado=-Math.sign(gk.lat)*(corto?1.7:1.5);
-    tp=b.clone().addScaledVector(f,-dback).addScaledVector(rr,lado);tp.y+=hh;tl=b.clone().addScaledVector(f,corto?7:20);tl.y+=corto?.2:1.2;k=drag?9:3.5}
-  else if(estado==='kick'){const f=fwd(kick.aim),rr=new V3(-f.z,0,f.x),b0=kick.b0;
-    tp=b0.clone().addScaledVector(f,-6.6).addScaledVector(rr,1.6);tp.y+=1.7;
-    const pl=PJ.G.position;tl=b0.clone().lerp(pl,.55).addScaledVector(f,.6);tl.y=b0.y+.9;k=2.6}
-  else if(estado==='chase'){const tmp=ballVel.clone();tmp.y=0;if(tmp.lengthSq()>.05){tmp.normalize();chaseDir.lerp(tmp,Math.min(1,dt*3)).normalize()}tp=b.clone().addScaledVector(chaseDir,-9).add(new V3(0,3.4,0));tl=b.clone().addScaledVector(chaseDir,10);tl.y=b.y+.5;k=3.2}
+    // al hombro: detrás del jugador y del lado contrario a él, baja, mirando la pelota y el camino al hoyo
+    const jp=jugPos().sub(b);let lat=jp.dot(rr),atras=-jp.dot(f);if(Math.hypot(lat,atras)>6){lat=-.26;atras=.5}
+    // en pantalla vertical el ángulo horizontal es chico: la cámara se centra más entre jugador y pelota
+    const lado=lat>0?-1:1,ancho=cam.aspect>1,dback=Math.max(corto?3.2:4.2,atras+(corto?2.6:3.3)),hh=corto?1.45:1.85+Math.min(1.2,dd/80);
+    tp=b.clone().addScaledVector(f,-dback).addScaledVector(rr,lat*.4+lado*(corto?.45:.55)*(ancho?1.8:1));tp.y+=hh;
+    tl=b.clone().addScaledVector(f,corto?3.5:9);tl.y+=corto?-.1:.55;k=drag?9:3.5}
+  else if(estado==='kick'){const f=fwd(kick.aim),rr=new V3(-f.z,0,f.x),b0=kick.b0,jp=jugPos();
+    // de costado y cerca, del lado contrario al jugador (fijado al arrancar la patada para que no salte)
+    if(kick.camLado==null)kick.camLado=jp.clone().sub(b0).dot(rr)>0?-1:1;
+    tp=b0.clone().addScaledVector(f,-3.4).addScaledVector(rr,kick.camLado*3);tp.y+=1.35;
+    tl=b0.clone().lerp(jp,.45);tl.y=b0.y+.75;k=2.6}
+  else if(estado==='chase'){const tmp=ballVel.clone();tmp.y=0;
+    // sigue la pelota girando de a poco: un pique o la bandera no la dan vuelta de golpe
+    if(tmp.lengthSq()>.25){tmp.normalize();chaseDir.lerp(tmp,Math.min(1,dt*1.3)).normalize()}
+    tp=b.clone().addScaledVector(chaseDir,-9).add(new V3(0,3.4,0));tl=b.clone().addScaledVector(chaseDir,10);tl.y=b.y+.5;k=2.4}
   else if(estado==='agua'||estado==='hoyo'){tp=b.clone().addScaledVector(chaseDir,-8).add(new V3(0,3.2,0));tl=b.clone();k=2.5}
   else{const hp=wp(h.hoyo[0],h.hoyo[1],0),a=CT()*.4+Math.PI*.2+.55;
     const ps=reac?reac.k.map((k,q)=>k&&AVS[q]&&AVS[q].G.visible?AVS[q].G.position:null).filter(Boolean):[];
