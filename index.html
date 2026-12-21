@@ -1265,7 +1265,7 @@ function msgJuego(m){if(m.t==='hay'||m.t==='aqui')return;
 // El campo de texto NUNCA se enfoca solo: el teclado aparece recién cuando el jugador toca el campo. Las frases rápidas se mandan sin teclado.
 const BUB='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/></svg>';
 const CH={cod:null,ms:[],nl:0,ab:false,ult:0},FRASES=['¡Golazo!','¡Qué tiro!','Uh, casi','Te toca','Jajaja','Mala suerte','Buen partido','¿Revancha?'];
-const VZ={tok:0,avis:new Set(),on:false,pide:false,st:null,red:null,ses:'',pc:{},en:new Set(),mudo:false,med:null,hab:new Set()};
+const VZ={tok:0,avis:new Set(),rec:{},on:false,pide:false,st:null,red:null,ses:'',pc:{},en:new Set(),mudo:false,med:null,hab:new Set()};
 const ICE=[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']},{urls:'stun:stun.cloudflare.com:3478'}];
 // contexto de la sala: en la partida sale de V; en la sala de espera, de LB (lo fijan creaSala/unirseSala)
 let LB=null;
@@ -1317,21 +1317,23 @@ async function vozOn(){if(VZ.on||VZ.pide||!sx()||yoK()<0)return;
   vzMando({a:'hola'});chatSis('Entraste al chat de voz');pintaVoz()}
 function vozOff(avisa){VZ.tok++;if(VZ.pide){VZ.pide=false;sesionAudio('playback')}if(!VZ.on){VZ.en.clear();VZ.hab.clear();pintaVoz();return}if(avisa!==false)try{vzMando({a:'chau'})}catch(e){}
   Object.keys(VZ.pc).forEach(vzCierra);VZ.st&&VZ.st.getTracks().forEach(t=>t.stop());clearInterval(VZ.med);
-  Object.assign(VZ,{on:false,st:null,red:null,med:null,mudo:false});VZ.en.clear();VZ.avis.clear();VZ.hab.clear();VZ.yoAn=null;sesionAudio('playback');pintaVoz()}
+  Object.assign(VZ,{on:false,st:null,red:null,med:null,mudo:false});VZ.en.clear();VZ.avis.clear();VZ.rec={};VZ.hab.clear();VZ.yoAn=null;sesionAudio('playback');pintaVoz()}
 function vzCierra(cid){const p=VZ.pc[cid];if(!p)return;delete VZ.pc[cid];VZ.hab.delete(cid);try{p.pc.close()}catch(e){}if(p.au){p.au.srcObject=null;p.au.remove()}try{p.src&&p.src.disconnect()}catch(e){}pintaVoz()}
 function vzPc(cid,rs){vzCierra(cid);const pc=new RTCPeerConnection({iceServers:ICE}),p=VZ.pc[cid]={pc,cid,rs,cola:[],au:null,an:null,src:null,reint:0,ts:Date.now(),id:Math.random().toString(36).slice(2,9),ri:null};
   VZ.st.getTracks().forEach(t=>pc.addTrack(t,VZ.st));
   pc.onicecandidate=e=>{if(e.candidate&&VZ.pc[cid]===p)vzMando({a:'ice',para:cid,c:e.candidate.toJSON()})};
   pc.ontrack=e=>{const ms=e.streams[0]||new MediaStream([e.track]);if(!p.au){p.au=document.createElement('audio');p.au.autoplay=true;p.au.setAttribute('playsinline','');p.au.style.display='none';document.body.appendChild(p.au)}
     p.au.srcObject=ms;p.au.play().catch(()=>{});try{const a=ac();if(a&&!p.an){p.src=a.createMediaStreamSource(ms);p.an=a.createAnalyser();p.an.fftSize=256;p.src.connect(p.an)}}catch(e){}};
-  pc.onconnectionstatechange=()=>{if(VZ.pc[cid]!==p)return;const s=pc.connectionState;p.ts=Date.now();if(s==='connected'&&VZ.avis.has(cid)){VZ.avis.delete(cid);chatSis(`Volvió la voz con ${nomK(kDeCid(cid))}`)}
-    if(s==='failed'&&miCid()<cid&&p.reint<1){p.reint++;vzOferta(p,true)}
-    // si a los 12 s sigue sin conectar (con los reintentos de por medio), se avisa una sola vez
-    if(s==='failed'&&!VZ.avis.has(cid))setTimeout(()=>{const q=VZ.pc[cid];if(VZ.on&&!VZ.avis.has(cid)&&(!q||q.pc.connectionState!=='connected')){VZ.avis.add(cid);chatSis(`No se pudo conectar la voz con ${nomK(kDeCid(cid))} (la red de alguno de los dos no lo permite)`)}},12000)
+  pc.onconnectionstatechange=()=>{if(VZ.pc[cid]!==p)return;const s=pc.connectionState;p.ts=Date.now();if(s==='connected')VZ.rec[cid]=0;if(s==='connected'&&VZ.avis.has(cid)){VZ.avis.delete(cid);chatSis(`Volvió la voz con ${nomK(kDeCid(cid))}`)}
+    // falla: el que ofrece reintenta ICE una vez y después rehace la conexión de cero (a 1,5 s, 3 s, 4,5 s, 6 s);
+    // el que contesta le pide al otro que arranque. El aviso sale sólo si a los 25 s sigue sin voz.
+    if(s==='failed'){if(miCid()<cid){if(p.reint<1){p.reint++;vzOferta(p,true)}else{const n=(VZ.rec[cid]||0)+1;VZ.rec[cid]=n;if(n<=4)setTimeout(()=>{if(VZ.on&&VZ.pc[cid]===p&&VZ.en.has(cid))vzOferta(vzPc(cid,p.rs))},1500*n)}}
+      else setTimeout(()=>{if(VZ.on&&VZ.pc[cid]===p&&p.pc.connectionState==='failed')vzMando({a:'hola',para:cid,r:1,re:1})},1500);
+      if(!VZ.avis.has(cid)&&!p.tAv)p.tAv=setTimeout(()=>{const q=VZ.pc[cid];if(VZ.on&&!VZ.avis.has(cid)&&(!q||q.pc.connectionState!=='connected')){VZ.avis.add(cid);chatSis(`No se pudo conectar la voz con ${nomK(kDeCid(cid))} (la red de alguno de los dos no lo permite). Se sigue intentando`)}},25000)}
     pintaVoz()};
   return p}
-// conexión viva: conectada, o negociando/reconectando hace menos de 15 s; si no, el ping o un 'hola' la rehacen de cero
-const vzViva=p=>{const s=p.pc.connectionState;return s==='connected'||(s!=='failed'&&s!=='closed'&&Date.now()-p.ts<15000)};
+// conexión viva: conectada, o negociando/reconectando hace menos de 10 s; si no, el ping o un 'hola' la rehacen de cero
+const vzViva=p=>{const s=p.pc.connectionState;return s==='connected'||(s!=='failed'&&s!=='closed'&&Date.now()-p.ts<10000)};
 async function vzOferta(p,ice){try{const o=await p.pc.createOffer(ice?{iceRestart:true}:{});await p.pc.setLocalDescription(o);vzMando({a:'of',para:p.cid,sdp:p.pc.localDescription.sdp,rs:p.rs,pi:p.id})}catch(e){}}
 async function vzFlushIce(p){const c=p.cola;p.cola=[];for(const x of c)try{await p.pc.addIceCandidate(x)}catch(e){}}
 function vzMedidor(){clearInterval(VZ.med);const buf=new Uint8Array(256),nivel=an=>{an.getByteTimeDomainData(buf);let s=0;for(let i=0;i<buf.length;i++){const v=(buf[i]-128)/128;s+=v*v}return Math.sqrt(s/buf.length)};
@@ -1345,7 +1347,7 @@ async function recibeVoz(m){const de=m.de,x=sx();if(typeof de!=='string'||!x||de
   if(m.a==='hola'){const nuevo=!VZ.en.has(de);VZ.en.add(de);
     if(!VZ.on){if(nuevo&&!m.r){chatSis(`${nomK(kDeCid(de))} entró al chat de voz`);if(!CH.ab)chToast(`<b>${esc(nomK(kDeCid(de)))}</b> entró al chat de voz. Tocá el micrófono para sumarte`)}pintaVoz();return}
     if(nuevo&&!m.r)chatSis(`${nomK(kDeCid(de))} entró al chat de voz`);
-    const p=VZ.pc[de];if(p&&p.rs===m.s&&vzViva(p)){pintaVoz();return}
+    const p=VZ.pc[de];if(p&&p.rs===m.s&&vzViva(p)&&!m.re){pintaVoz();return}
     if(x.cid<de)vzOferta(vzPc(de,m.s));else if(!m.r)vzMando({a:'hola',para:de,r:1});pintaVoz();return}
   if(!VZ.on||typeof m.sdp!=='string'&&m.a!=='ice')return;
   if(m.a==='of'){VZ.en.add(de);let p=VZ.pc[de];if(!p||p.rs!==m.s||p.ri!==m.pi){p=vzPc(de,m.s);p.ri=m.pi}
@@ -1355,7 +1357,7 @@ async function recibeVoz(m){const de=m.de,x=sx();if(typeof de!=='string'||!x||de
 // el ping de cada 5 s dice si el jugador está en la voz: así el que entra tarde sabe quién está y se limpian conexiones viejas
 function vozPing(k,vz){const c=V&&V.lista[k]&&V.lista[k].cid;if(c)vozEst(c,vz)}
 function vozEst(c,vz){if(!c||c===miCid())return;if(vz){if(!VZ.en.has(c)){VZ.en.add(c);pintaVoz()}
-    if(VZ.on&&typeof vz==='string'&&(!VZ.pc[c]||!vzViva(VZ.pc[c]))){if(miCid()<c)vzOferta(vzPc(c,vz));else vzMando({a:'hola',para:c,r:1})}}else if(VZ.en.has(c)){VZ.en.delete(c);vzCierra(c);pintaVoz()}}
+    if(VZ.on&&typeof vz==='string'&&(!VZ.pc[c]||!vzViva(VZ.pc[c]))){if(miCid()<c)vzOferta(vzPc(c,vz));else vzMando({a:'hola',para:c,r:1,re:VZ.pc[c]?1:0})}}else if(VZ.en.has(c)){VZ.en.delete(c);vzCierra(c);pintaVoz()}}
 function vozSale(cid){if(typeof cid!=='string')return;VZ.en.delete(cid);vzCierra(cid);pintaVoz()}
 $('bchat').onclick=()=>chatAbre();$('chx').onclick=()=>chatAbre(false);$('bvoz').onclick=()=>{if(VZ.on)vozOff();else vozOn()};
 $('chr').innerHTML=FRASES.map(f=>`<button type="button">${esc(f)}</button>`).join('');$('chr').onclick=e=>{const b=e.target.closest('button');if(b)mandaChat(b.textContent)};
