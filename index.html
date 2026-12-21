@@ -393,6 +393,49 @@ function aplicaCara(P){const jug=P.jug,mats=P.mats,imgCara=P.imgCara,imgFace=P.i
     dibujaEsp(P);
   }catch(e){console.log('cara',e)}
 }
+// ---------- Giovanni 3D: el modelo con mocap de rocco-footgolf para Gio Anzisi ----------
+// Sólo se descarga si alguien elige a Gio (~1,8 MB). Idle / Remate / Victory; el Remate se
+// sincroniza con el golpe del juego (contacto del clip = T_HIT) y se ancla para que el pie llegue a la pelota.
+const GIO_ID=53,GIO_TC=.719;let gioProm=null;
+function cargaGio(){
+  if(!gioProm)gioProm=Promise.all([import('./lib/GLTFLoader.js'),import('./lib/meshopt_decoder.module.js'),import('./lib/SkeletonUtils.js')])
+    .then(([{GLTFLoader},{MeshoptDecoder},SU])=>{const L=new GLTFLoader();L.setMeshoptDecoder(MeshoptDecoder);return L.loadAsync('modelos/gio.glb').then(g=>prepGio(g,SU))})
+    .catch(e=>{console.log('gio',e);gioProm=null;return null});
+  return gioProm}
+function prepGio(g,SU){
+  g.scene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.frustumCulled=false;(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{m.vertexColors=false;if(m.map&&!/mechon/.test(m.name)){m.emissiveMap=m.map;m.emissive.setScalar(.28)}m.needsUpdate=true})}});
+  const A={};g.animations.forEach(c=>A[c.name]=c);
+  const body=c=>c.tracks.find(t=>t.name==='Body.position');
+  // clips quietos: sin desplazamiento horizontal de la raíz (Body), opcionalmente corridos a xz
+  const fija=(c,nm,x,z)=>{c=c.clone();c.name=nm;const t=body(c);if(t){t.values=t.values.slice();for(let i=0;i<t.values.length;i+=3){t.values[i]=x;t.values[i+2]=z}}return c};
+  const r0=body(A.Remate).values;
+  const clips={Idle:fija(A.Idle,'Idle',0,0),IdleTiro:fija(A.Idle,'IdleTiro',r0[0],r0[2]),Remate:A.Remate,Victory:fija(A.Victory,'Victory',0,0)};
+  // medir el pie que patea en el instante de contacto (espacio del modelo)
+  const tmp=SU.clone(g.scene),mx=new THREE.AnimationMixer(tmp),ac=mx.clipAction(A.Remate);ac.play();
+  const en=(n,t)=>{ac.time=t;mx.update(0);tmp.updateMatrixWorld(true);return tmp.getObjectByName(n).getWorldPosition(new V3())};
+  let pie=null;for(const n of ['FootR','FootL']){const v=en(n,GIO_TC+.01).sub(en(n,GIO_TC-.01));v.y=0;if(!pie||v.length()>pie.v.length())pie={n,v}}
+  const d=pie.v.clone().normalize(),bl=en(pie.n,GIO_TC).addScaledVector(d,.1);bl.y=0;
+  const alpha=Math.PI-Math.atan2(d.x,d.z),woff=bl.clone().applyAxisAngle(new V3(0,1,0),alpha).negate();
+  mx.stopAllAction();
+  return {scene:g.scene,SU,clips,alpha,woff}}
+function ponGio(P,on){P.esGio=on;
+  if(P.gio){P.hips.visible=!on;return}P.hips.visible=true;
+  if(on)cargaGio().then(B=>{if(!B||P.gio)return;const r=B.SU.clone(B.scene),w=new THREE.Group();w.add(r);w.visible=false;scene.add(w);
+    const mx=new THREE.AnimationMixer(r),ac={};for(const k in B.clips)ac[k]=mx.clipAction(B.clips[k]);
+    ac.Remate.setLoop(THREE.LoopOnce,1);ac.Remate.clampWhenFinished=true;ac.Remate.timeScale=0;
+    P.gio={w,mx,ac,cur:null,B};P.hips.visible=!P.esGio})}
+function actGio(dt){AVS.forEach((P,i)=>{const g=P.gio;if(!g)return;const on=P.esGio&&P.G.visible;g.w.visible=on;if(!on){g.cur=null;g.mx.stopAllAction();return}
+  const rk=reac&&reac.k[i],yo=P===PJ;let m='Idle',tiro=false;
+  if(rk==='gana'||rk==='puno'||(yo&&celeb&&!rk))m='Victory';
+  else if(rk)m='Idle';
+  else if(yo&&kick){m='Remate';tiro=true}
+  else if(yo&&estado==='aim'&&!reac&&!celeb&&(!V||!V.real||V.cur===V.yo||V.yo<0)){m='IdleTiro';tiro=true}
+  if(m!==g.cur){const n=g.ac[m];n.reset().play();if(g.cur&&g.ac[g.cur]!==n)g.ac[g.cur].crossFadeTo(n,m==='Remate'?.15:.3,false);g.cur=m}
+  if(m==='Remate')g.ac.Remate.time=Math.max(0,Math.min(g.ac.Remate.getClip().duration-.001,GIO_TC+(kick.t-T_HIT)));
+  if(tiro){const b=kick?kick.b0:posBola(),f=fwd(kick?kick.aim:aimT);g.w.position.set(b.x,heightAt(b.x,-b.z),b.z);g.w.rotation.y=Math.atan2(-f.x,-f.z);
+    const o=g.B.woff.clone().applyAxisAngle(new V3(0,1,0),g.w.rotation.y);g.w.position.add(o);g.w.children[0].rotation.y=g.B.alpha}
+  else{g.w.position.copy(P.G.position);g.w.rotation.y=P.G.rotation.y;g.w.children[0].rotation.y=Math.PI}
+  g.w.scale.copy(P.G.scale);g.mx.update(dt)})}
 // ---------- partículas, estela, lluvia ----------
 const NP=700,ppos=new Float32Array(NP*3),pcol=new Float32Array(NP*3),pvel=new Float32Array(NP*3),plife=new Float32Array(NP);
 const pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.BufferAttribute(ppos,3));pg.setAttribute('color',new THREE.BufferAttribute(pcol,3));
@@ -429,7 +472,7 @@ function pantallaSel(filtro){
 }
 let hoyoI,tarjeta;
 function activa(k){curAv=k;PJ=AVS[k];jug=PJ.jug;ST=PJ.ST}
-function setJugador(id,k){k=k||0;const P=AVS[k];P.jug=J.find(j=>j.id===id);P.ST=statsDe(P.jug.rank);P.imgCara=new Image();P.imgFace=new Image();P.imgCara.onload=P.imgFace.onload=()=>aplicaCara(P);P.imgCara.src='fotos/p'+id+'.jpg';P.imgFace.src='fotos/c'+id+'.jpg';aplicaCamiseta(P);if(curAv===k)activa(k)}
+function setJugador(id,k){k=k||0;const P=AVS[k];P.jug=J.find(j=>j.id===id);P.ST=statsDe(P.jug.rank);P.imgCara=new Image();P.imgFace=new Image();P.imgCara.onload=P.imgFace.onload=()=>aplicaCara(P);P.imgCara.src='fotos/p'+id+'.jpg';P.imgFace.src='fotos/c'+id+'.jpg';aplicaCamiseta(P);ponGio(P,id===GIO_ID);if(curAv===k)activa(k)}
 function mostrarJuego(){document.body.style.removeProperty('--vs-top');document.body.style.removeProperty('--vs-aviso');$('pantalla').classList.remove('on');document.body.classList.add('jugando');document.body.classList.toggle('vs',!!V);jugando=true;resize()}
 function empezar(id){V=null;NHJ=NH;AVS.forEach((a,k)=>a.G.visible=k===0);activa(0);setJugador(id);hoyoI=0;tarjeta=[];alto=false;mostrarJuego();cargaHoyo(0);panelRival()}
 function abreOpciones(){const o=$('opc'),m=o.querySelector('.m');
@@ -1115,7 +1158,7 @@ function loop(ts){
   actEstela(volando,volando?bp:null);actBolaRival(ts);
   if(window.__pose!=null){kick={t:window.__pose,pot:.85,aim:aimT,b0:kick?kick.b0:posBola().clone()};estado='kick';pend=null}
   if(V&&V.real&&V.cola.length&&estado==='aim')procesaCola();
-  actPreview();posePlayer(ts,dt);if(V&&V.real)V.S.forEach((sk,k)=>{if(k!==curAv&&AVS[k].G.visible)poseIdle(AVS[k],sk,ts)});aplicaReac(dt);aplicaVicio(dt);actPublico(ts);camaras(dt);
+  actPreview();posePlayer(ts,dt);if(V&&V.real)V.S.forEach((sk,k)=>{if(k!==curAv&&AVS[k].G.visible)poseIdle(AVS[k],sk,ts)});aplicaReac(dt);aplicaVicio(dt);actGio(dt);actPublico(ts);camaras(dt);
   const pa=flagG.attributes.position;for(let i=0;i<pa.count;i++){const x=pa.getX(i);pa.setZ(i,Math.sin(ts/220+x*3.2)*.09*x+Math.sin(ts/45)*.25*flagHit*x)}flagHit=Math.max(0,flagHit-dt*1.4);pa.needsUpdate=true;flag.rotation.y=-Math.atan2(-viento[1],viento[0])+Math.PI;
   aguaTex.offset.x+=dt*.012;aguaTex.offset.y+=dt*.007;nubes.rotation.y+=dt*.004;
   sun.target.position.copy(bp);sun.position.copy(bp).add(SUNOFF);
