@@ -1,0 +1,39 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex"><title>Prueba de jugadores · FootGolf 3D</title>
+<script type="importmap">{"imports":{"three":"./lib/three.module.js"}}</script>
+<style>body{margin:0;overflow:hidden;background:#9fc3e0;font-family:system-ui,sans-serif}canvas{display:block;touch-action:none}
+nav{position:fixed;left:8px;right:8px;bottom:calc(10px + env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+button{border:0;border-radius:12px;padding:12px 14px;min-height:44px;font-weight:700;background:#fff;color:#1b2330;box-shadow:0 1px 5px rgba(0,0,0,.35)}button.on{background:#d7263d;color:#fff}
+p{position:fixed;left:0;right:0;top:calc(8px + env(safe-area-inset-top));margin:0;text-align:center;font-weight:800;color:#12243a}</style></head><body>
+<p id="t">Cargando…</p><nav></nav>
+<script type="module">
+import * as THREE from './lib/three.module.js';
+import {GLTFLoader} from './lib/GLTFLoader.js';
+import {MeshoptDecoder} from './lib/meshopt_decoder.module.js';
+import * as SU from './lib/SkeletonUtils.js';
+import {AVATARES,creaAvatar,clipsPara} from './avatar.js';
+const ren=new THREE.WebGLRenderer({antialias:true});ren.setPixelRatio(Math.min(devicePixelRatio,2));ren.shadowMap.enabled=true;document.body.prepend(ren.domElement);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x9fc3e0);const cam=new THREE.PerspectiveCamera(32,1,.1,100);
+scene.add(new THREE.HemisphereLight(0xdfefff,0x4f7a3a,1.3));const sol=new THREE.DirectionalLight(0xfff2dd,1.8);sol.position.set(2,4,3);sol.castShadow=true;scene.add(sol);
+const piso=new THREE.Mesh(new THREE.CircleGeometry(12,48),new THREE.MeshStandardMaterial({color:0x5da043,roughness:1}));piso.rotation.x=-Math.PI/2;piso.receiveShadow=true;scene.add(piso);
+const L=new GLTFLoader();L.setMeshoptDecoder(MeshoptDecoder);
+const gltf=await L.loadAsync('modelos/gio.glb'),clips=clipsPara(gltf.animations),todos=[];
+for(const [id,cfg] of [46,32,62].map(i=>[i,AVATARES[i]])){const r=creaAvatar(gltf,SU,cfg);const g=new THREE.Group();g.add(r);scene.add(g);
+  const mx=new THREE.AnimationMixer(r),ac=Object.fromEntries(clips.map(a=>[a.name,mx.clipAction(a)]));todos.push({cfg,g,mx,ac})}
+let quien=-1,giro=0,cara=false,clip='Idle';
+const nav=document.querySelector('nav'),boton=(t,f,grupo)=>{const b=document.createElement('button');b.textContent=t;b.dataset.g=grupo;b.onclick=()=>{f();nav.querySelectorAll(`[data-g="${grupo}"]`).forEach(x=>x.classList.toggle('on',x===b))};nav.appendChild(b);return b};
+function ubica(){todos.forEach((a,i)=>{a.g.visible=quien<0||quien===i;a.g.position.x=quien<0?(i-1)*.8:0});document.getElementById('t').textContent=quien<0?'Toth · Tanqui · Perrone':todos[quien].cfg.nombre}
+function anima(n){clip=n;todos.forEach(a=>{a.mx.stopAllAction();a.ac[n].reset().play()})}
+boton('Los tres',()=>{quien=-1;cara=false;ubica()},'q').classList.add('on');
+todos.forEach((a,i)=>boton(a.cfg.nombre.split(' ')[0],()=>{quien=i;ubica()},'q'));
+boton('Cara',()=>{cara=true;if(quien<0){quien=0;ubica()}},'v');boton('Cuerpo',()=>{cara=false},'v').classList.add('on');
+for(const [n,t] of [['Idle','Parado'],['Remate','Patada'],['Victory','Festejo']]){const b=boton(t,()=>anima(n),'a');if(n==='Idle')b.classList.add('on')}
+ubica();anima('Idle');
+let x0=null;ren.domElement.onpointerdown=e=>x0=e.clientX;addEventListener('pointerup',()=>x0=null);addEventListener('pointermove',e=>{if(x0!=null){giro+=(e.clientX-x0)*.01;x0=e.clientX}});
+const mide=()=>{ren.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()};addEventListener('resize',mide);mide();
+window.__ver=(q,c,g)=>{quien=q;cara=c;giro=g;ubica()};
+let antes=performance.now();
+ren.setAnimationLoop(ahora=>{const dt=Math.min(.05,(ahora-antes)/1000);antes=ahora;todos.forEach(a=>{a.mx.update(dt);a.g.rotation.y=giro});
+  const tg=Math.tan(cam.fov*Math.PI/360),ancho=(quien<0?2.5:1.3)*(clip==='Remate'?1.45:1),d=cara?1.25:Math.max(2.4/2/tg,ancho/2/(tg*cam.aspect));
+  cam.position.set(0,cara?1.74:1.1,d);cam.lookAt(0,cara?1.72:.95,0);ren.render(scene,cam)});
+</script></body></html>
